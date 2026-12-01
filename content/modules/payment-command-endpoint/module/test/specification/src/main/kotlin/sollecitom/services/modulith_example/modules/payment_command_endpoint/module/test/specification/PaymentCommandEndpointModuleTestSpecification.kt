@@ -43,7 +43,7 @@ interface PaymentCommandEndpointModuleTestSpecification : WithHttpDrivingAdapter
     val pulsar: PulsarContainer
 
     @Test
-    fun `receiving and publishing a send payment command`() = testWithInvocationContext {
+    fun `receiving and publishing a send payment command`() = testWithInvocationContext(timeout = timeout) {
 
         val consumer = pulsar.client().newMessageConsumer(serde = ModulithExampleEventAvroSerdes.accountEvent, topic = accountEventsTopic) { subscriptionInitialPosition(Earliest) }
         val command = SendPaymentCommand.create()

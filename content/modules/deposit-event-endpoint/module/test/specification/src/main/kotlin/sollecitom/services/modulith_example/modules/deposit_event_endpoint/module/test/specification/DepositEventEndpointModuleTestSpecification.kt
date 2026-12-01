@@ -46,7 +46,7 @@ interface DepositEventEndpointModuleTestSpecification : WithHttpDrivingAdapterTe
     val pulsar: PulsarContainer
 
     @Test
-    fun `receiving and publishing a deposit event`() = testWithInvocationContext {
+    fun `receiving and publishing a deposit event`() = testWithInvocationContext(timeout = timeout) {
 
         val consumer = pulsar.client().newMessageConsumer(serde = ModulithExampleEventAvroSerdes.accountEvent, topic = accountEventsTopic) { subscriptionInitialPosition(Earliest) }
         val event = Deposit.create().asEvent(Event.Metadata.create(context = Event.Context.create()))
