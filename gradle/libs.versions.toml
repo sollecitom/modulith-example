@@ -2,9 +2,9 @@
 # libraries
 kotlin = "2.5.0"
 http4k = "6.61.0.0"
-sollecitom-gradle-plugins = "1.0.57"
-sollecitom-swissknife = "1.0.79"
-sollecitom-pillar = "1.0.55"
+sollecitom-gradle-plugins = "1.0.58"
+sollecitom-swissknife = "1.0.80"
+sollecitom-pillar = "1.0.56"
 sollecitom-acme-schema-catalogue = "1.0.19"
 # plugins
 palantir-git-plugin = "5.2.0"
