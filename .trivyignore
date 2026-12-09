@@ -1,3 +1,4 @@
 # Accepted vulnerabilities — suppressed from FAILING the security scan, but still reported as a build WARNING.
 # Format: one entry per line, "CVE-ID # reason"; the reason is shown in the warning. Longer context goes in the commit.
 # update-workspace removes an entry once no image in this repo reports its CVE any more.
+CVE-2026-136270 # glibc OUTPUT_CHARSET; fix 2.43-2ubuntu2.8 not yet in eclipse-temurin:27-jre (2026-12-09); only exploitable with control of the JVM env
