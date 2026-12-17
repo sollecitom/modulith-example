@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(projects.sharedNatsAdapter)
+    api(projects.modulesPaymentCommandEndpointDomainModel)
 
     testImplementation(projects.sharedAccountDomainTestUtils)
     testImplementation(libs.swissknife.core.test.utils)

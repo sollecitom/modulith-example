@@ -23,4 +23,6 @@ dependencies {
 
     implementation(projects.sharedSerializationAvro)
     implementation(libs.swissknife.pulsar.json.serialization)
+    implementation(libs.swissknife.pulsar.utils)
+    implementation(libs.swissknife.pulsar.test.utils)
 }

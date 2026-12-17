@@ -6,10 +6,9 @@ dependencies {
     api(projects.modulesAccountEventProcessorDomainModel)
     api(libs.swissknife.correlation.core.domain)
     api(libs.swissknife.service.domain)
-    api(libs.swissknife.pulsar.utils)
+    api(projects.sharedAccountDomainModel)
     api(libs.swissknife.messaging.domain)
     api(libs.pillar.messaging.domain)
 
-    implementation(projects.sharedAccountMessagingConverter)
     implementation(libs.swissknife.logger.core)
 }
