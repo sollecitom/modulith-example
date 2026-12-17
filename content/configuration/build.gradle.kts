@@ -1,10 +1,7 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-shared-conventions")
 }
 
 dependencies {
-    api(libs.swissknife.lens.core.extensions)
-    api(libs.swissknife.configuration.utils)
-    api(libs.swissknife.sql.domain)
-    api(libs.swissknife.logging.standard.slf4j.configuration)
+    api(libs.swissknife.configuration.domain)
 }

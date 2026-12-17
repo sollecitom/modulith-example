@@ -1,15 +1,15 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-http-adapter-conventions")
 }
 
 dependencies {
+    api(projects.sharedAccountDomainModel)
     api(projects.modulesDepositEventEndpointDomainModel)
     api(projects.sharedSerializationJson)
     api(libs.pillar.json.serialization.core)
     api(libs.pillar.json.serialization.ddd)
 
     implementation(libs.pillar.json.serialization.correlation.core)
-    implementation(libs.pillar.json.serialization.ddd)
     implementation(libs.acme.schema.catalogue.json.common)
 
     testImplementation(projects.sharedAccountDomainTestUtils)

@@ -1,8 +1,9 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-test-support-conventions")
 }
 
 dependencies {
+    api(libs.pillar.acme.conventions)
     api(libs.swissknife.web.service.domain)
     api(libs.pillar.web.api.test.utils)
     api(libs.swissknife.test.utils)

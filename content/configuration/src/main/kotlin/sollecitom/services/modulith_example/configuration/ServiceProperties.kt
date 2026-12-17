@@ -1,11 +1,6 @@
 package sollecitom.services.modulith_example.configuration
 
-import org.http4k.config.EnvironmentKey
-import sollecitom.libs.swissknife.configuration.utils.instanceGroupName
-import sollecitom.libs.swissknife.configuration.utils.instanceNodeName
-import sollecitom.libs.swissknife.lens.core.extensions.base.javaURI
-import sollecitom.libs.swissknife.lens.core.extensions.networking.healthPort
-import sollecitom.libs.swissknife.lens.core.extensions.networking.servicePort
+import sollecitom.libs.swissknife.configuration.domain.EnvironmentKey
 
 object ServiceProperties {
 

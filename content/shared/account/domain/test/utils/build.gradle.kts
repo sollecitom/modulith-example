@@ -1,5 +1,5 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-test-support-conventions")
 }
 
 dependencies {
@@ -10,5 +10,5 @@ dependencies {
     api(libs.swissknife.test.utils)
 
     implementation(libs.swissknife.logger.core)
-    implementation(libs.swissknife.configuration.utils)
+    implementation(libs.swissknife.configuration.domain)
 }

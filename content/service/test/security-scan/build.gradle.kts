@@ -1,5 +1,5 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-test-support-conventions")
     id("sollecitom.security-scan-conventions")
 }
 
@@ -8,7 +8,7 @@ import sollecitom.plugins.conventions.task.security.scan.securityScanImplementat
 
 configure<SecurityScanConvention.Extension> {
     starterModuleName = projects.serviceStarter.name
-    imageName = "ghcr.io/sollecitom/modulith-example-service"
+    imageName = "${rootProject.extra["dockerRemoteRepository"]}/modulith-example-service"
 }
 
 dependencies {

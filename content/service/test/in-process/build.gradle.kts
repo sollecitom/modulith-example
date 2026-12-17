@@ -1,8 +1,11 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-test-support-conventions")
 }
 
 dependencies {
+    testImplementation(libs.pillar.acme.conventions)
+    testImplementation(libs.swissknife.configuration.domain)
+    testImplementation(libs.swissknife.logging.standard.configuration)
     testImplementation(projects.serviceStarter)
     testImplementation(projects.configuration)
     testImplementation(projects.serviceTestSpecification)

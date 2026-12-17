@@ -1,8 +1,14 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-wiring-conventions")
 }
 
 dependencies {
+    implementation(projects.sharedAccountMessagingAdapters)
+    api(libs.swissknife.configuration.domain)
+    api(libs.swissknife.core.utils)
+    api(libs.swissknife.messaging.domain)
+    implementation(libs.pillar.messaging.implementation)
+    implementation(libs.swissknife.ddd.domain)
     api(libs.swissknife.service.domain)
     api(libs.swissknife.pulsar.utils)
 

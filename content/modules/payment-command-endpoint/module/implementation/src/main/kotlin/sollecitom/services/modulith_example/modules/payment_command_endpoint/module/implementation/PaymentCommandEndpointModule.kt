@@ -2,7 +2,7 @@ package sollecitom.services.modulith_example.modules.payment_command_endpoint.mo
 
 import kotlinx.coroutines.delay
 import org.apache.pulsar.client.api.PulsarClient
-import org.http4k.config.Environment
+import sollecitom.libs.swissknife.configuration.domain.Environment
 import sollecitom.libs.swissknife.core.domain.locale.WithDefaultLocale
 import sollecitom.libs.swissknife.core.domain.text.Name
 import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
@@ -11,7 +11,7 @@ import sollecitom.libs.swissknife.messaging.domain.message.properties.MessagePro
 import sollecitom.libs.swissknife.messaging.domain.message.publisher.MessagePublisher
 import sollecitom.libs.swissknife.service.domain.ServiceInfo
 import sollecitom.libs.swissknife.service.domain.ServiceModule
-import sollecitom.libs.swissknife.service.domain.ServiceModuleWithHttpDrivingAdapter
+import sollecitom.libs.swissknife.service.http.domain.ServiceModuleWithHttpDrivingAdapter
 import sollecitom.libs.swissknife.web.api.utils.api.HttpApiDefinition
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.adapters.driven.nats.StubbedSendPaymentProcessingResultSubscriber
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.adapters.driving.http.endpoint.SendPaymentCommandEndpoint

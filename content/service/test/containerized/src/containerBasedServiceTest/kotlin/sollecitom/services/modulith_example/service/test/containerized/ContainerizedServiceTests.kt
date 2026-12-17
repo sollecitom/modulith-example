@@ -7,7 +7,7 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import org.testcontainers.containers.Network
 import org.testcontainers.pulsar.PulsarContainer
-import sollecitom.libs.pillar.acme.business.domain.Example
+import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.pillar.acme.conventions.CompanyConventions
 import sollecitom.libs.pillar.web.api.test.utils.local.pod.testContainers
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
@@ -24,7 +24,7 @@ import sollecitom.services.modulith_example.service.test.specification.ServiceTe
 import kotlin.time.Duration.Companion.seconds
 
 @TestInstance(PER_CLASS)
-class ContainerizedServiceTests : ServiceTestSpecification, CoreDataGenerator by CoreDataGenerator.testProvider, CompanyConventions by Example {
+class ContainerizedServiceTests : ServiceTestSpecification, CoreDataGenerator by CoreDataGenerator.testProvider, CompanyConventions by ExampleConventions {
 
     private val network = Network.newNetwork()
 //    override val openTelemetryCollector = GrafanaOpenTelemetryStack.newContainer().withNetworkAndAliases(network)

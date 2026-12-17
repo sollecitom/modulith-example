@@ -9,7 +9,6 @@ import sollecitom.libs.swissknife.core.domain.networking.Port
 import sollecitom.libs.swissknife.core.domain.text.Name
 import sollecitom.libs.swissknife.core.utils.RandomGenerator
 import sollecitom.libs.swissknife.core.utils.UniqueIdGenerator
-import sollecitom.libs.swissknife.lens.core.extensions.utils.environmentName
 import sollecitom.libs.swissknife.logging.standard.configuration.StandardLoggingConfiguration.Properties.FORMAT_ENV_VARIABLE
 import sollecitom.libs.swissknife.logging.standard.configuration.StandardLoggingConfiguration.Properties.FORMAT_JSON
 import sollecitom.libs.swissknife.logging.standard.configuration.StandardLoggingConfiguration.Properties.LOGGING_LEVEL_ENV_VARIABLE
@@ -61,7 +60,7 @@ private fun imageTag(): String = System.getenv("OCI_IMAGE_TAG") ?: ModulithExamp
 
 private fun imageRegistry(): String = System.getenv("OCI_IMAGE_REGISTRY") ?: ModulithExampleServiceContainer.DEFAULT_IMAGE_REGISTRY
 
-class ModulithExampleServiceContainer(private val servicePort: Int, private val healthPort: Int, val tag: String = DEFAULT_IMAGE_TAG, val repository: String = DEFAULT_IMAGE_REGISTRY, val projectPath: String = DEFAULT_PROJECT_PATH) : GenericContainer<ModulithExampleServiceContainer>(DockerImageName.parse("$repository/$projectPath/$IMAGE_NAME:$tag")), WithWebInterface {
+class ModulithExampleServiceContainer(private val servicePort: Int, private val healthPort: Int, val tag: String = DEFAULT_IMAGE_TAG, val repository: String = DEFAULT_IMAGE_REGISTRY, val projectPath: String = DEFAULT_PROJECT_PATH) : GenericContainer<ModulithExampleServiceContainer>(DockerImageName.parse(System.getProperty("serviceTest.builtImage") ?: "$repository/$projectPath/$IMAGE_NAME:$tag")), WithWebInterface {
 
     override val webInterface by lazy { WebInterface.create(host, getMappedPort(servicePort).let(::Port), getMappedPort(healthPort).let(::Port)) }
 

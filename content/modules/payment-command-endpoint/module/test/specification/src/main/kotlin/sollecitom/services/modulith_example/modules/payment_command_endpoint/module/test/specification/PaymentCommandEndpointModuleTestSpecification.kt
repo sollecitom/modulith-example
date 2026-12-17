@@ -14,7 +14,7 @@ import org.testcontainers.pulsar.PulsarContainer
 import sollecitom.libs.pillar.web.api.utils.api.withInvocationContext
 import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
 import sollecitom.libs.swissknife.correlation.core.test.utils.testWithInvocationContext
-import sollecitom.libs.swissknife.ddd.test.utils.hasInvocationContext
+import sollecitom.libs.swissknife.ddd.test.utils.hasTheForkedInvocationContextInScope
 import sollecitom.libs.swissknife.ddd.test.utils.isOriginating
 import sollecitom.libs.swissknife.http4k.utils.body
 import sollecitom.libs.swissknife.http4k.utils.invoke
@@ -59,7 +59,7 @@ interface PaymentCommandEndpointModuleTestSpecification : WithHttpDrivingAdapter
         assertThat(receivedMessage.isOriginating).isTrue()
         assertThat(receivedMessage.value.data).isEqualTo(command)
         assertThat(receivedMessage.value).isOriginating()
-        assertThat(receivedMessage.value).hasInvocationContext(receivedMessage.value.context.invocation)
+        assertThat(receivedMessage.value).hasTheForkedInvocationContextInScope()
         assertThat(receivedMessage.eventType()).isEqualTo(SendPaymentCommand.type)
     }
 }

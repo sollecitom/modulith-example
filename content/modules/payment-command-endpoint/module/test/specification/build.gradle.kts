@@ -1,5 +1,5 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-test-support-conventions")
 }
 
 dependencies {
@@ -24,7 +24,6 @@ dependencies {
     api(libs.swissknife.messaging.domain)
 
     implementation(projects.sharedSerializationAvro)
-    implementation(projects.modulesPaymentCommandEndpointDomainTestUtils)
     implementation(projects.modulesPaymentCommandEndpointAdaptersDrivingHttpEndpoint)
     implementation(projects.modulesPaymentCommandEndpointAdaptersDrivingHttpSerializationJson)
     implementation(libs.pillar.messaging.pulsar.json)

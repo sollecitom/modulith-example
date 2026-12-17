@@ -1,8 +1,10 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-adapter-conventions")
 }
 
 dependencies {
+    api(projects.sharedAccountDomainModel)
+    api(libs.kotlinx.coroutines.core)
     api(projects.sharedNatsAdapter)
     api(projects.modulesPaymentCommandEndpointDomainModel)
 

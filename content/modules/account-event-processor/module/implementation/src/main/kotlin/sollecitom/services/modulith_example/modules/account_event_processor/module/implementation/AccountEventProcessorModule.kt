@@ -1,8 +1,8 @@
 package sollecitom.services.modulith_example.modules.account_event_processor.module.implementation
 
 import org.apache.pulsar.client.api.PulsarClient
-import org.http4k.config.Environment
-import sollecitom.libs.pillar.messaging.domain.event.processing.withMessageConnector
+import sollecitom.libs.swissknife.configuration.domain.Environment
+import sollecitom.libs.pillar.messaging.implementation.event.processing.withMessageConnector
 import sollecitom.libs.swissknife.core.domain.locale.WithDefaultLocale
 import sollecitom.libs.swissknife.core.domain.text.Name
 import sollecitom.libs.swissknife.core.utils.CoreDataGenerator

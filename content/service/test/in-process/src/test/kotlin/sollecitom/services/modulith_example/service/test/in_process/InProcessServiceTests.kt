@@ -1,24 +1,19 @@
 package sollecitom.services.modulith_example.service.test.in_process
 
 import org.http4k.client.ApacheAsyncClient
-import org.http4k.config.Environment
-import org.http4k.config.EnvironmentKey
+import sollecitom.libs.swissknife.configuration.domain.Environment
+import sollecitom.libs.swissknife.configuration.domain.EnvironmentKey
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
-import sollecitom.libs.pillar.acme.business.domain.Acme
+import sollecitom.libs.pillar.acme.conventions.AcmeConventions
 import sollecitom.libs.pillar.acme.conventions.CompanyConventions
-import sollecitom.libs.swissknife.configuration.utils.from
-import sollecitom.libs.swissknife.configuration.utils.instanceGroupName
-import sollecitom.libs.swissknife.configuration.utils.instanceNodeName
 import sollecitom.libs.swissknife.core.domain.identity.factory.invoke
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
-import sollecitom.libs.swissknife.lens.core.extensions.networking.healthPort
-import sollecitom.libs.swissknife.lens.core.extensions.networking.servicePort
 import sollecitom.libs.swissknife.logger.core.LoggingLevel
 import sollecitom.libs.swissknife.logging.standard.configuration.configureLogging
 import sollecitom.libs.swissknife.pulsar.test.utils.newPulsarContainer
@@ -29,7 +24,7 @@ import sollecitom.services.modulith_example.service.test.specification.ServiceTe
 import kotlin.time.Duration.Companion.seconds
 
 @TestInstance(PER_CLASS)
-class InProcessServiceTests : ServiceTestSpecification, CoreDataGenerator by CoreDataGenerator.testProvider, CompanyConventions by Acme {
+class InProcessServiceTests : ServiceTestSpecification, CoreDataGenerator by CoreDataGenerator.testProvider, CompanyConventions by AcmeConventions {
 
     init {
         configureLogging(defaultMinimumLoggingLevel = LoggingLevel.INFO)

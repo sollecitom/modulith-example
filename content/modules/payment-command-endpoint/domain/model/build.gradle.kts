@@ -1,8 +1,9 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-domain-conventions")
 }
 
 dependencies {
+    api(libs.kotlinx.coroutines.core)
     api(projects.sharedAccountDomainModel)
     api(libs.swissknife.core.domain)
     api(libs.swissknife.correlation.core.domain)

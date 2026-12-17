@@ -1,5 +1,5 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-test-support-conventions")
     id("sollecitom.container-based-service-test-conventions")
 }
 
@@ -11,6 +11,9 @@ configure<ContainerBasedServiceTestConvention.Extension> {
 }
 
 dependencies {
+    containerBasedServiceTestImplementation(libs.pillar.acme.conventions)
+    containerBasedServiceTestImplementation(libs.swissknife.configuration.domain)
+    containerBasedServiceTestImplementation(libs.swissknife.logging.standard.configuration)
     containerBasedServiceTestImplementation(projects.serviceTestSpecification)
     containerBasedServiceTestImplementation(projects.serviceStarter)
     containerBasedServiceTestImplementation(projects.configuration)

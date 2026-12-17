@@ -1,15 +1,26 @@
 [versions]
+kotlinx-coroutines = "1.11.0"
 # libraries
 kotlin = "2.5.0"
 http4k = "6.61.0.0"
-sollecitom-gradle-plugins = "1.0.58"
-sollecitom-swissknife = "1.0.81"
-sollecitom-pillar = "1.0.57"
-sollecitom-acme-schema-catalogue = "1.0.19"
+sollecitom-gradle-plugins = "1.0.59"
+sollecitom-swissknife = "1.0.82"
+sollecitom-pillar = "1.0.59"
+sollecitom-acme-schema-catalogue = "1.0.20"
 # plugins
 palantir-git-plugin = "5.2.0"
 
 [libraries]
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+swissknife-correlation-logging-utils = { module = "sollecitom.swissknife:correlation-logging-utils", version.ref = "sollecitom-swissknife" }
+swissknife-http4k-utils = { module = "sollecitom.swissknife:http4k-utils", version.ref = "sollecitom-swissknife" }
+swissknife-web-api-domain = { module = "sollecitom.swissknife:web-api-domain", version.ref = "sollecitom-swissknife" }
+swissknife-logging-standard-configuration = { module = "sollecitom.swissknife:logging-standard-configuration", version.ref = "sollecitom-swissknife" }
+swissknife-web-api-utils = { module = "sollecitom.swissknife:web-api-utils", version.ref = "sollecitom-swissknife" }
+pillar-acme-conventions = { module = "sollecitom.pillar:acme-conventions", version.ref = "sollecitom-pillar" }
+pillar-messaging-implementation = { module = "sollecitom.pillar:messaging-implementation", version.ref = "sollecitom-pillar" }
+swissknife-configuration-http4k = { module = "sollecitom.swissknife:configuration-http4k", version.ref = "sollecitom-swissknife" }
+swissknife-service-http-domain = { module = "sollecitom.swissknife:service-http-domain", version.ref = "sollecitom-swissknife" }
 sollecitom-gradle-plugins-base = { module = "sollecitom.gradle-plugins:base", version.ref = "sollecitom-gradle-plugins" }
 sollecitom-gradle-plugins-kotlin-jvm = { module = "sollecitom.gradle-plugins:kotlin-jvm", version.ref = "sollecitom-gradle-plugins" }
 acme-schema-catalogue-avro-common = { module = "sollecitom.acme-schema-catalogue:avro-common", version.ref = "sollecitom-acme-schema-catalogue" }
@@ -17,7 +28,7 @@ acme-schema-catalogue-json-common = { module = "sollecitom.acme-schema-catalogue
 acme-schema-catalogue-avro-modulith-example = { module = "sollecitom.acme-schema-catalogue:avro-modulith-example", version.ref = "sollecitom-acme-schema-catalogue" }
 swissknife-lens-core-extensions = { module = "sollecitom.swissknife:lens-core-extensions", version.ref = "sollecitom-swissknife" }
 swissknife-nats-client = { module = "sollecitom.swissknife:nats-client", version.ref = "sollecitom-swissknife" }
-swissknife-configuration-utils = { module = "sollecitom.swissknife:configuration-utils", version.ref = "sollecitom-swissknife" }
+swissknife-configuration-domain = { module = "sollecitom.swissknife:configuration-domain", version.ref = "sollecitom-swissknife" }
 swissknife-json-utils = { module = "sollecitom.swissknife:json-utils", version.ref = "sollecitom-swissknife" }
 swissknife-pagination-test-utils = { module = "sollecitom.swissknife:pagination-test-utils", version.ref = "sollecitom-swissknife" }
 swissknife-sql-domain = { module = "sollecitom.swissknife:sql-domain", version.ref = "sollecitom-swissknife" }

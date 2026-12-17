@@ -13,7 +13,7 @@ pull:
 
 # Jib 3.5.3 is incompatible with configuration cache (serializes Project), so jibDockerBuild runs separately
 build:
-    bash ../scripts/update-internal-catalog-versions.sh . && ./gradlew build && ./gradlew --no-configuration-cache jibDockerBuild containerBasedServiceTest securityScan
+    bash ../scripts/update-internal-catalog-versions.sh . && ./gradlew build && bash ../scripts/verify-service-images.sh
 
 license-audit:
     bash ../scripts/run-license-audit.sh modulith-example
@@ -32,7 +32,7 @@ update-internal-dependencies:
     bash ../scripts/update-internal-catalog-versions.sh .
 
 rebuild:
-    ./gradlew --refresh-dependencies --rerun-tasks clean build && ./gradlew --no-configuration-cache --rerun-tasks jibDockerBuild containerBasedServiceTest securityScan
+    bash ../scripts/update-internal-catalog-versions.sh . && ./gradlew --refresh-dependencies --rerun-tasks clean build && bash ../scripts/verify-service-images.sh --rerun-tasks
 
 update-dependencies:
     ./gradlew versionCatalogUpdate

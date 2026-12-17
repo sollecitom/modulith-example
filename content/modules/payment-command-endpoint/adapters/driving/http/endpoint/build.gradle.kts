@@ -1,8 +1,13 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-http-adapter-conventions")
 }
 
 dependencies {
+    implementation(projects.modulesPaymentCommandEndpointDomainModel)
+    implementation(libs.swissknife.web.api.domain)
+    implementation(libs.swissknife.http4k.utils)
+    implementation(projects.sharedAccountDomainModel)
+    implementation(projects.sharedSerializationJson)
     api(projects.modulesPaymentCommandEndpointApplicationModel)
     api(libs.pillar.web.api.utils)
     api(libs.pillar.json.serialization.ddd)
@@ -12,7 +17,6 @@ dependencies {
     implementation(libs.pillar.json.serialization.correlation.core)
     implementation(libs.swissknife.lens.core.extensions)
     implementation(libs.swissknife.json.utils)
-    implementation(libs.swissknife.configuration.utils)
     implementation(libs.swissknife.logging.standard.slf4j.configuration)
     implementation(libs.swissknife.kotlin.extensions)
     implementation(libs.pillar.json.serialization.web.api)

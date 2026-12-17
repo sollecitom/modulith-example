@@ -2,15 +2,15 @@ package sollecitom.services.modulith_example.service.starter
 
 import kotlinx.coroutines.coroutineScope
 import org.apache.pulsar.client.api.PulsarClient
-import org.http4k.config.Environment
-import sollecitom.libs.pillar.acme.business.domain.Example
+import sollecitom.libs.swissknife.configuration.domain.Environment
+import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.pillar.acme.conventions.CompanyConventions
 import sollecitom.libs.pillar.prometheus.micrometer.prometheusMeterRegistry
 import sollecitom.libs.pillar.service.logging.logServiceStarted
 import sollecitom.libs.pillar.service.logging.logServiceStopped
 import sollecitom.libs.pillar.web.api.utils.api.EndpointHttpDrivingAdapter
 import sollecitom.libs.pillar.web.api.utils.api.create
-import sollecitom.libs.swissknife.configuration.utils.configurationPropertiesUnderRoot
+import sollecitom.libs.swissknife.configuration.domain.configurationPropertiesUnderRoot
 import sollecitom.libs.swissknife.core.domain.lifecycle.closeReportingFailure
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopReportingFailure
 import sollecitom.libs.swissknife.pulsar.utils.PulsarClientSettings
@@ -27,7 +27,7 @@ import sollecitom.libs.swissknife.readiness.domain.ifFailed
 import sollecitom.libs.swissknife.service.domain.ServiceInfo
 import sollecitom.libs.swissknife.service.domain.fromEnvironment
 import sollecitom.libs.swissknife.service.domain.ServiceModule
-import sollecitom.libs.swissknife.service.domain.ServiceModuleWithHttpDrivingAdapter
+import sollecitom.libs.swissknife.service.http.domain.ServiceModuleWithHttpDrivingAdapter
 import sollecitom.libs.swissknife.service.readiness.http4k.http4kReadinessCheck
 import sollecitom.libs.swissknife.web.api.utils.api.HealthHttpDrivingAdapter
 import sollecitom.libs.swissknife.web.openapi.utils.OpenApiEndpoint
@@ -41,7 +41,7 @@ import java.util.concurrent.TimeUnit.SECONDS
 class Service(private val environment: Environment, coreDataGenerators: CoreDataGenerator) :
     WebService,
     CoreDataGenerator by coreDataGenerators,
-    CompanyConventions by Example,
+    CompanyConventions by ExampleConventions,
     OpenApiProvider by OpenApiProvider.standard {
 
     constructor(environment: Environment) : this(environment = environment, coreDataGenerators = CoreDataGenerator.provider(environment))

@@ -1,5 +1,5 @@
 plugins {
-    id("sollecitom.kotlin-library-conventions")
+    id("sollecitom.kotlin-wiring-conventions")
     id("sollecitom.jib-docker-build-conventions")
 }
 
@@ -7,13 +7,20 @@ import com.palantir.gradle.gitversion.VersionDetails
 import sollecitom.plugins.conventions.task.jib.JibDockerBuildConvention
 
 dependencies {
+    implementation(libs.swissknife.configuration.http4k)
+    implementation(libs.swissknife.configuration.domain)
+    implementation(libs.swissknife.logging.standard.configuration)
+    api(libs.pillar.acme.conventions)
+    api(libs.swissknife.service.domain)
+    api(libs.swissknife.service.http.domain)
+    api(libs.swissknife.core.utils)
+    implementation(libs.swissknife.logger.core)
     api(projects.configuration)
     api(libs.swissknife.web.service.domain)
     api(projects.contractsHttp)
     api(libs.pillar.messaging.conventions)
 
     implementation(libs.pillar.acme.business.domain)
-    implementation(projects.configuration)
     implementation(libs.pillar.service.logging)
     implementation(libs.pillar.prometheus.micrometer.registry)
     implementation(libs.swissknife.web.openapi.utils)
