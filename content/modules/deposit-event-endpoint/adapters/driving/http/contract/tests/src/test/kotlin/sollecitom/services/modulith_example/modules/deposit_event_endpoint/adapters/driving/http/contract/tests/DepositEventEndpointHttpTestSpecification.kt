@@ -107,7 +107,7 @@ interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpec
         meterRegistry: MeterRegistry = SimpleMeterRegistry(), application: PublishDepositEvent = PublishDepositEvent { ApplicationResult.Successful }
     ) = httpDrivingAdapter(meterRegistry, object : Application, PublishDepositEvent by application {
 
-        context(_: InvocationContext<*>)
+        context(invocationContext: InvocationContext<*>)
         override suspend fun publishDepositEvent(arguments: PublishDepositEvent.Arguments): ApplicationResult = application.publishDepositEvent(arguments)
     })
 

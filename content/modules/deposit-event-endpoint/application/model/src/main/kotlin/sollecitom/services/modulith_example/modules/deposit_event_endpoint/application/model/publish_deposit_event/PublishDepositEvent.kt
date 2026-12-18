@@ -6,7 +6,7 @@ import sollecitom.services.modulith_example.shared.account.domain.model.event.De
 
 fun interface PublishDepositEvent {
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     suspend fun publishDepositEvent(arguments: Arguments): ApplicationResult
 
     data class Arguments(val event: DepositEvent) {

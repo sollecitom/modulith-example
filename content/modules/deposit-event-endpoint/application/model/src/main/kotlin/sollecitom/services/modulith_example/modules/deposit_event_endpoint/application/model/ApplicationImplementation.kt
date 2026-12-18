@@ -10,7 +10,7 @@ import sollecitom.services.modulith_example.shared.account.domain.model.event.Ac
 
 private class ApplicationImplementation(private val publisher: MessagePublisher<AccountEvent>, coreDataGenerator: CoreDataGenerator, messagePropertyNames: MessagePropertyNames) : Application, MessagePropertyNames by messagePropertyNames, CoreDataGenerator by coreDataGenerator {
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     override suspend fun publishDepositEvent(arguments: PublishDepositEvent.Arguments): ApplicationResult {
 
         publisher.publish(arguments.event)

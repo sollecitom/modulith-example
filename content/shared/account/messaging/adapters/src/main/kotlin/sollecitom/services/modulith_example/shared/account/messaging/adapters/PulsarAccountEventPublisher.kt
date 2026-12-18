@@ -25,7 +25,7 @@ private class PulsarAccountEventPublisher(
 
     private val messageProducer = pulsar.newMessageProducer(ModulithExampleEventTopics.accountEvents, instanceInfo, customizeProducer)
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     override suspend fun publish(value: AccountEvent, parentMessageId: Message.Id?, originatingMessageId: Message.Id?) {
 
         val messageId = messageProducer.produce(value, parentMessageId, originatingMessageId)

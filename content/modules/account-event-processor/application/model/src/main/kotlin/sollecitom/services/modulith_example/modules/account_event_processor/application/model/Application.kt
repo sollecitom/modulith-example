@@ -30,16 +30,16 @@ private class ApplicationImplementation(private val publisher: MessagePublisher<
 
     override val handledTypes get() = handler.handledTypes
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     override suspend fun invoke(event: ReceivedMessage<AccountEvent>) = handler(event)
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     private suspend fun processDeposit(message: ReceivedMessage<DepositEvent>) = message.processAsCompositeEvent { data, event ->
 
         // TODO increase balance for target account, if it exists. If not, publish AccountNotFoundError
     }
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     private suspend fun processSendPaymentCommand(message: ReceivedMessage<SendPaymentCommandReceived>) = message.processAsCompositeEvent { data, event ->
 
         // TODO if target account or source account don't exist, publish AccountNotFoundError
@@ -48,13 +48,13 @@ private class ApplicationImplementation(private val publisher: MessagePublisher<
         // TODO if there's no balance, publish NotEnoughBalance
     }
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     private suspend fun processInboundPayment(message: ReceivedMessage<InboundPaymentEvent>) = message.processAsCompositeEvent { data, event ->
 
         // TODO increase balance for target account, if it exists. If not, publish AccountNotFoundError
     }
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     private suspend fun processOutboundPayment(message: ReceivedMessage<OutboundPaymentEvent>) = message.processAsCompositeEvent { data, event ->
 
         // TODO decrease balance (already checked)

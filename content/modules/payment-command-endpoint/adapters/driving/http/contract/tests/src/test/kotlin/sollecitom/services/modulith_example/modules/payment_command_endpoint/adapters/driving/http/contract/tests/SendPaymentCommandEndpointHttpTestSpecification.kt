@@ -168,7 +168,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
         meterRegistry: MeterRegistry = SimpleMeterRegistry(), application: SendPayment = SendPayment { Successful(processingResult = CompletableDeferred(ProcessedSuccessfully)) }
     ) = httpDrivingAdapter(meterRegistry, object : Application {
 
-        context(_: InvocationContext<*>)
+        context(invocationContext: InvocationContext<*>)
         override suspend fun sendPayment(arguments: SendPayment.Arguments): ApplicationResult = application.sendPayment(arguments)
     })
 

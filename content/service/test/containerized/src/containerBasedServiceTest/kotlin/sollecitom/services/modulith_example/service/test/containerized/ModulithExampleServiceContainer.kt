@@ -21,7 +21,7 @@ import sollecitom.services.modulith_example.configuration.ServiceProperties
 import sollecitom.services.modulith_example.service.test.containerized.ModulithExampleServiceContainer.Companion.DEFAULT_PROJECT_PATH
 
 
-context(ids: UniqueIdGenerator, random: RandomGenerator, conventions: CompanyConventions)
+context(ids: UniqueIdGenerator, randomGenerator: RandomGenerator, conventions: CompanyConventions)
 fun newModulithExampleServiceContainer(pulsar: PulsarContainer, servicePort: Int = 8090, healthPort: Int = 8091, instanceNodeName: Name = ids.newId().stringValue.let(::Name)): ModulithExampleServiceContainer {
 //fun newModulithExampleServiceContainer(postgres: PostgresDockerContainer, pulsar: PulsarContainer, servicePort: Int = 8090, healthPort: Int = 8091, instanceNodeName: Name = newId().stringValue.let(::Name)): ModulithExampleServiceContainer {
 

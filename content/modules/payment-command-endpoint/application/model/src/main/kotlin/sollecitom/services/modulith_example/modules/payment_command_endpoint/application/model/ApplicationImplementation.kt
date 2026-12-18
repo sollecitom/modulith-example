@@ -21,7 +21,7 @@ import sollecitom.services.modulith_example.shared.account.domain.model.event.Se
 
 private class ApplicationImplementation(private val publisher: MessagePublisher<AccountEvent>, commandOutcomeSubscriber: SendPaymentProcessingResultSubscriber, coreDataGenerator: CoreDataGenerator, messagePropertyNames: MessagePropertyNames) : Application, SendPaymentProcessingResultSubscriber by commandOutcomeSubscriber, MessagePropertyNames by messagePropertyNames, CoreDataGenerator by coreDataGenerator {
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     override suspend fun sendPayment(arguments: SendPayment.Arguments): ApplicationResult {
 
         val event = arguments.asEvent { error ->
@@ -35,7 +35,7 @@ private class ApplicationImplementation(private val publisher: MessagePublisher<
 
     private fun Deferred<PaymentProcessingResult>.asApplicationResult(): ApplicationResult = ApplicationResult.Successful(this)
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     private inline fun SendPayment.Arguments.asEvent(id: Id = newId(), timestamp: Instant = clock.now(), onError: (Exception) -> Nothing): SendPaymentCommandReceived {
 
         val commandReceived = try {
@@ -46,8 +46,8 @@ private class ApplicationImplementation(private val publisher: MessagePublisher<
         return commandReceived.asEvent(id = id, timestamp = timestamp)
     }
 
-    context(context: InvocationContext<*>)
-    private fun SendPaymentCommand.asEvent(id: Id = newId(), timestamp: Instant = clock.now()) = asEvent(Event.Metadata(id = id, timestamp = timestamp, context = Event.Context(invocation = context)))
+    context(invocationContext: InvocationContext<*>)
+    private fun SendPaymentCommand.asEvent(id: Id = newId(), timestamp: Instant = clock.now()) = asEvent(Event.Metadata(id = id, timestamp = timestamp, context = Event.Context(invocation = invocationContext)))
 }
 
 fun Application.Companion.create(publisher: MessagePublisher<AccountEvent>, commandOutcomeSubscriber: SendPaymentProcessingResultSubscriber, coreDataGenerator: CoreDataGenerator, messagePropertyNames: MessagePropertyNames): Application = ApplicationImplementation(publisher = publisher, commandOutcomeSubscriber = commandOutcomeSubscriber, coreDataGenerator = coreDataGenerator, messagePropertyNames = messagePropertyNames)

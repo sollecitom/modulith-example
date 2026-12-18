@@ -8,7 +8,7 @@ import sollecitom.services.modulith_example.shared.account.domain.model.referenc
 
 fun interface SendPayment {
 
-    context(_: InvocationContext<*>)
+    context(invocationContext: InvocationContext<*>)
     suspend fun sendPayment(arguments: Arguments): ApplicationResult
 
     data class Arguments(val sourceAccount: AccountReference, val amount: CurrencyAmount, val targetAccount: AccountReference) {
