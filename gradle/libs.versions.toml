@@ -3,10 +3,10 @@ kotlinx-coroutines = "1.11.0"
 # libraries
 kotlin = "2.5.0"
 http4k = "6.61.0.0"
-sollecitom-gradle-plugins = "1.0.59"
-sollecitom-swissknife = "1.0.82"
-sollecitom-pillar = "1.0.59"
-sollecitom-acme-schema-catalogue = "1.0.20"
+sollecitom-gradle-plugins = "1.0.60"
+sollecitom-swissknife = "1.0.84"
+sollecitom-pillar = "1.0.61"
+sollecitom-acme-schema-catalogue = "1.0.21"
 # plugins
 palantir-git-plugin = "5.2.0"
 
