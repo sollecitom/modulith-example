@@ -53,7 +53,7 @@ class Service(private val environment: Environment, coreDataGenerators: CoreData
 
     private val modules = with(ServiceModule) {
         setOf(
-            depositEventEndpoint(pulsarClient.value, instanceInfo, environment),
+            depositEventEndpoint(pulsarClient.value, instanceInfo, environment), // TODO where's the account event processor?
             paymentCommandEndpoint(pulsarClient.value, instanceInfo, environment),
         )
     }
