@@ -34,6 +34,7 @@ The `Service` class in modulith-example (and its near-twin in element-service-ex
 | D13 | The service name stays explicit in the companion object. It is operational identity: `ServiceInfo.withModuleName` builds messaging group names from it (`modulith-example-service.deposit-event-endpoint`). Never derive it from the class or package. Logger names are cosmetic and safe to derive; service names are not. |
 | D14 | Adapter property names stay: `mainHttpDrivingAdapter`, `healthHttpDrivingAdapter`. Do not rename to main/health interface; `WebInterface` already means the pair of ports. |
 | D15 | `start()` stays cancellable. Only `stop()` is `nonCancellable`. Shutdown releases resources and must complete; startup aborting is legitimate and a hanging startup must remain interruptible. |
+| D16 | No hard-coded timeouts in service code. The Pulsar `connectionTimeout(30, SECONDS)` and `operationTimeout(30, SECONDS)` in both services' `pulsarClient()` are removed. Defaults are declared with the rest of the configuration in `ServiceProperties`, merged under environment values before `loadConf`. Today they are only overridable by accident of ordering: `loadConf` runs after them and `operationTimeoutMs` / `connectionTimeoutMs` are known setting names, but nothing sets them, so the effective policy is invisible. Also check `ProcessHalter.shutdownGracePeriod` (swissknife core domain lifecycle, default 30 seconds, `system` instance never configured from the environment) and apply the same rule if it is reachable from service configuration. |
 
 ## Rejected directions
 
