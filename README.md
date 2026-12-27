@@ -2,6 +2,8 @@
 
 A modular monolith to act as template for Kotlin services.
 
+The planned refactoring of the service shape, across swissknife, pillar, this template, and element-service-example, is documented in [docs/service-shape-refactoring-plan.md](docs/service-shape-refactoring-plan.md).
+
 ## Scenario
 
 The service showcases a banking application. In this much simplified example:
