@@ -9,10 +9,8 @@ import sollecitom.libs.swissknife.core.domain.networking.Port
 import sollecitom.libs.swissknife.core.domain.text.Name
 import sollecitom.libs.swissknife.core.utils.RandomGenerator
 import sollecitom.libs.swissknife.core.utils.UniqueIdGenerator
-import sollecitom.libs.swissknife.logging.standard.configuration.StandardLoggingConfiguration.Properties.FORMAT_ENV_VARIABLE
-import sollecitom.libs.swissknife.logging.standard.configuration.StandardLoggingConfiguration.Properties.FORMAT_JSON
-import sollecitom.libs.swissknife.logging.standard.configuration.StandardLoggingConfiguration.Properties.LOGGING_LEVEL_ENV_VARIABLE
-import sollecitom.libs.swissknife.logging.standard.configuration.StandardLoggingConfiguration.Properties.LOGGING_LEVEL_OVERRIDES_ENV_VARIABLE
+import sollecitom.libs.swissknife.logging.standard.configuration.LogFormat
+import sollecitom.libs.swissknife.logging.standard.configuration.StandardLoggingConfiguration
 import sollecitom.libs.swissknife.pulsar.test.utils.networkAlias
 import sollecitom.libs.swissknife.test.containers.utils.waitingForSuccessfulReadinessCheck
 import sollecitom.libs.swissknife.web.service.domain.WebInterface
@@ -25,7 +23,7 @@ context(ids: UniqueIdGenerator, randomGenerator: RandomGenerator, conventions: C
 fun newModulithExampleServiceContainer(pulsar: PulsarContainer, servicePort: Int = 8090, healthPort: Int = 8091, instanceNodeName: Name = ids.newId().stringValue.let(::Name)): ModulithExampleServiceContainer {
 //fun newModulithExampleServiceContainer(postgres: PostgresDockerContainer, pulsar: PulsarContainer, servicePort: Int = 8090, healthPort: Int = 8091, instanceNodeName: Name = newId().stringValue.let(::Name)): ModulithExampleServiceContainer {
 
-    val loggingEnv = mapOf(LOGGING_LEVEL_ENV_VARIABLE to "INFO", LOGGING_LEVEL_OVERRIDES_ENV_VARIABLE to "org.eclipse.jetty=WARN,org.apache.hc=WARN", FORMAT_ENV_VARIABLE to FORMAT_JSON)
+    val loggingEnv = with(StandardLoggingConfiguration) { mapOf(minimumLoggingLevel.environmentName to "INFO", minimumLoggingLevelOverrides.environmentName to "org.eclipse.jetty=WARN,org.apache.hc=WARN", logFormat.environmentName to LogFormat.JSON.configurationValue) }
     val httpServerEnv = mapOf(ServiceProperties.servicePort.environmentName to "$servicePort", ServiceProperties.healthPort.environmentName to "$healthPort")
 //    val openTelemetryEnv = mapOf(ServiceProperties.openTelemetryEndpointUrl.environmentName to "${openTelemetryCollector.networkAlias}:${GrafanaOpenTelemetryStack.OTLP_GRPC_PORT}")
 //    val postgresEnv = mapOf(

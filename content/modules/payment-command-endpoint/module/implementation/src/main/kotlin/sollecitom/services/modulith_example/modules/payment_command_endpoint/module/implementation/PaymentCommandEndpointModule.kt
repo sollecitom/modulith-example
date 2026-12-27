@@ -2,7 +2,11 @@ package sollecitom.services.modulith_example.modules.payment_command_endpoint.mo
 
 import kotlinx.coroutines.delay
 import org.apache.pulsar.client.api.PulsarClient
+import sollecitom.libs.swissknife.configuration.domain.ConfigurationProblems
 import sollecitom.libs.swissknife.configuration.domain.Environment
+import sollecitom.libs.swissknife.configuration.domain.EnvironmentKey
+import sollecitom.libs.swissknife.configuration.domain.UnknownKeys
+import sollecitom.libs.swissknife.configuration.domain.durationsInWholeMilliseconds
 import sollecitom.libs.swissknife.core.domain.locale.WithDefaultLocale
 import sollecitom.libs.swissknife.core.domain.text.Name
 import sollecitom.libs.swissknife.core.utils.Generators
@@ -21,9 +25,10 @@ import sollecitom.services.modulith_example.modules.payment_command_endpoint.app
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.domain.model.PaymentProcessingResult.ProcessedSuccessfully
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.domain.model.SendPaymentProcessingResultSubscriber
 import sollecitom.services.modulith_example.shared.account.messaging.adapters.accountEvent
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, service: ServiceInfo, defaultLocaleSettings: WithDefaultLocale, generators: Generators, messagePropertyNames: MessagePropertyNames, httpApiDefinition: HttpApiDefinition) : ServiceModuleWithHttpDrivingAdapter, WithDefaultLocale by defaultLocaleSettings, Generators by generators, MessagePropertyNames by messagePropertyNames, HttpApiDefinition by httpApiDefinition {
+private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, service: ServiceInfo, environment: Environment, defaultLocaleSettings: WithDefaultLocale, generators: Generators, messagePropertyNames: MessagePropertyNames, httpApiDefinition: HttpApiDefinition) : ServiceModuleWithHttpDrivingAdapter, WithDefaultLocale by defaultLocaleSettings, Generators by generators, MessagePropertyNames by messagePropertyNames, HttpApiDefinition by httpApiDefinition {
 
     override val name get() = moduleName
     private val instanceInfo = service.withModuleName(moduleName)
@@ -34,7 +39,7 @@ private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, service: 
     }
     private val application = Application.create(publisher = accountEventPublisher, commandOutcomeSubscriber = sendPaymentProcessingResultSubscriber)
     override val httpEndpoints = setOf(
-        SendPaymentCommandEndpoint(application),
+        SendPaymentCommandEndpoint(application, processingTimeout = processingTimeoutIn(environment)),
     )
 
     override suspend fun start() = accountEventPublisher.start()
@@ -47,12 +52,26 @@ private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, service: 
     companion object {
 
         private val moduleName = Name("payment-command-endpoint")
+        private const val ROOT = "modules.payment_command_endpoint"
+
+        /** How long a send-payment request waits for its payment to be processed before it fails, `10s` unless set, from `1ms` to `Int.MAX_VALUE` milliseconds, so a request never waits for ever. */
+        private val processingTimeout = EnvironmentKey.duration().defaulted("$ROOT.processing.timeout", 10.seconds)
+
+        /** The processing timeout [environment] sets, refusing one out of range and any key under the module's root that names none of its settings. */
+        private fun processingTimeoutIn(environment: Environment): Duration {
+
+            val problems = ConfigurationProblems()
+            val timeout = problems.within(processingTimeout, environment, accepted = durationsInWholeMilliseconds)
+            problems.addUnknownKeys(environment, root = ROOT, settings = setOf(processingTimeout), unknownKeys = UnknownKeys.Refuse)
+            problems.reportAndRefuseIfAny()
+            return timeout!!
+        }
     }
 }
 
 /**
  * The module receiving send-payment commands over HTTP, publishing them through [pulsarClient] and answering with their outcome, as part of the [service] instance.
- * It extends [ModuleHost] so it's offered only where a service declares its modules, and takes [environment] because a module may read its configuration from there.
+ * It reads from [environment] how long a request waits for its payment to be processed, and extends [ModuleHost] so it's offered only where a service declares its modules.
  */
 context(service: ServiceInfo, withLocale: WithDefaultLocale, generator: Generators, propertyNames: MessagePropertyNames, definition: HttpApiDefinition)
-fun ModuleHost.paymentCommandEndpoint(pulsarClient: PulsarClient, environment: Environment): ServiceModule = PaymentCommandEndpointModule(pulsarClient, service, withLocale, generator, propertyNames, definition)
+fun ModuleHost.paymentCommandEndpoint(pulsarClient: PulsarClient, environment: Environment): ServiceModule = PaymentCommandEndpointModule(pulsarClient, service, environment, withLocale, generator, propertyNames, definition)

@@ -25,7 +25,7 @@ private class AccountEventProcessorModule(pulsarClient: PulsarClient, service: S
     private val instanceInfo = service.withModuleName(moduleName)
     private val accountEvents = MessageConnector.accountEvents(pulsarClient, instanceInfo)
     private val application = Application.create(publisher = accountEvents)
-    private val processor = EventProcessor.withMessageConnector(connector = accountEvents, handler = application, onFatalFailure = ProcessHalter.fromEnvironment(environment)::halt, propertyNames = this)
+    private val processor = EventProcessor.withMessageConnector(connector = accountEvents, handler = application, environment = environment, onFatalFailure = ProcessHalter.fromEnvironment(environment)::halt, propertyNames = this)
 
     override suspend fun start() {
         accountEvents.start()

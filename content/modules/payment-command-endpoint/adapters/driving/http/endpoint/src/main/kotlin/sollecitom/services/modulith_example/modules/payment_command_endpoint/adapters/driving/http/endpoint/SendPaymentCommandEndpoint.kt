@@ -17,9 +17,9 @@ import sollecitom.services.modulith_example.modules.payment_command_endpoint.ada
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.application.model.result.ApplicationResult
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.application.model.send_payment.SendPayment
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
-class SendPaymentCommandEndpoint(private val application: SendPayment, private val processingTimeout: Duration = defaultProcessingTimeout) : CommandEndpoint {
+/** Answers send-payment commands with their outcome, waiting up to [processingTimeout] for a payment to be processed. */
+class SendPaymentCommandEndpoint(private val application: SendPayment, private val processingTimeout: Duration) : CommandEndpoint {
 
     override val commandName = "send-payment"
 
@@ -39,6 +39,5 @@ class SendPaymentCommandEndpoint(private val application: SendPayment, private v
 
     private companion object : Loggable() {
         private val arguments = Body.jsonObject().map(SendPayment.Arguments.jsonSerde).toLens()
-        private val defaultProcessingTimeout = 10.seconds
     }
 }

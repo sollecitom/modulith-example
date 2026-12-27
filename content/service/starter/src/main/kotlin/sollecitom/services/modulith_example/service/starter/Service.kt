@@ -21,15 +21,14 @@ import sollecitom.libs.swissknife.openapi.provider.provider.OpenApiProvider
 import sollecitom.libs.swissknife.pulsar.utils.newClient
 import sollecitom.libs.swissknife.pulsar.utils.shutdown
 import sollecitom.libs.swissknife.pulsar.utils.withReadinessCheck
-import sollecitom.libs.swissknife.readiness.domain.checkReadiness
 import sollecitom.libs.swissknife.readiness.domain.ifFailed
 import sollecitom.libs.swissknife.service.domain.ModuleHost
 import sollecitom.libs.swissknife.service.domain.ServiceInfo
+import sollecitom.libs.swissknife.service.domain.checkStartupReadiness
 import sollecitom.libs.swissknife.service.domain.fromEnvironment
 import sollecitom.libs.swissknife.service.domain.shutdown
 import sollecitom.libs.swissknife.service.domain.start
 import sollecitom.libs.swissknife.service.http.domain.httpEndpoints
-import sollecitom.libs.swissknife.service.readiness.http4k.http4kReadinessChecks
 import sollecitom.libs.swissknife.web.api.utils.api.HealthHttpDrivingAdapter
 import sollecitom.libs.swissknife.web.api.utils.api.create
 import sollecitom.libs.swissknife.web.service.domain.WebInterface
@@ -59,7 +58,7 @@ private class Service(private val environment: Environment, generators: Generato
         paymentCommandEndpoint(pulsarClient.value, environment),
     )
 
-    private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, checks = drivenAdapters.http4kReadinessChecks)
+    private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, checks = drivenAdapters)
     private val mainHttpDrivingAdapter = EndpointHttpDrivingAdapter.create(endpoints = httpEndpoints, environment = environment, meterRegistry = meterRegistry)
     override val webInterface by lazy { WebInterface.local(port = mainHttpDrivingAdapter.port, healthPort = healthHttpDrivingAdapter.port) }
 
@@ -84,7 +83,7 @@ private class Service(private val environment: Environment, generators: Generato
         logServiceStopped()
     }
 
-    private suspend fun ensureDrivenAdaptersAreReady() = drivenAdapters.checkReadiness().ifFailed { error(it.reason) }
+    private suspend fun ensureDrivenAdaptersAreReady() = drivenAdapters.checkStartupReadiness(environment).ifFailed { error(it.reason) }
 
     private companion object : Loggable() {
 

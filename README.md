@@ -74,6 +74,7 @@ There are different module types, which are the archetypes for every sort of com
 
 - A [command endpoint](#command-endpoint) that accepts `send-payment` commands over HTTP, and publishes them.
 - If the command is rejected, the endpoint informs the client.
+- `MODULES_PAYMENT_COMMAND_ENDPOINT_PROCESSING_TIMEOUT` (`modules.payment_command_endpoint.processing.timeout`) sets how long a request waits for its payment to be processed, `10s` unless set, from `1ms` to `Int.MAX_VALUE` milliseconds. Any other key under `modules.payment_command_endpoint` is refused at start-up.
 
 ##### Deposit Event Endpoint
 

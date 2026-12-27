@@ -48,6 +48,7 @@ import sollecitom.services.modulith_example.modules.payment_command_endpoint.dom
 import sollecitom.services.modulith_example.shared.account.domain.model.event.SendPaymentCommand
 import sollecitom.services.modulith_example.shared.account.domain.test.utils.create
 import sollecitom.services.modulith_example.shared.correlation.logging.test.utils.haveContextForkedFrom
+import kotlin.time.Duration.Companion.seconds
 
 interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpecification, CommandEndpointHttpTestSpecification {
 
@@ -172,5 +173,8 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
         override suspend fun sendPayment(arguments: SendPayment.Arguments): ApplicationResult = application.sendPayment(arguments)
     })
 
-    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(SendPaymentCommandEndpoint(application)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable), meterRegistry = meterRegistry)
+    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(SendPaymentCommandEndpoint(application, processingTimeout = longEnoughToProcess)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable), meterRegistry = meterRegistry)
 }
+
+// Longer than any processing result these tests complete takes to arrive.
+private val longEnoughToProcess = 10.seconds
