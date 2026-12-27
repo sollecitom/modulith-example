@@ -4,7 +4,7 @@ Date: 27 December 2026. Status: in progress. This document is the complete brief
 
 ## Where things stand
 
-27 December 2026, 23:42 GMT. Pillar 1.0.65 published (`11ebb99`, state `1a79c84`) after two reviewers confirmed the fix round (D27). Running: examples and both services on swissknife 1.0.92 / pillar 1.0.65, then the owner's `just build-workspace`.
+27 December 2026, 23:42 GMT. Pillar 1.0.65 published (`11ebb99`, state `1a79c84`) after two reviewers confirmed the fix round (D27). Examples `6ef1c25` (30 tests), modulith-example `5cccd41` (63 + 13 containerized) and element-service-example `3740fa5` (485 + 19) are on swissknife 1.0.92 / pillar 1.0.65, green, committed locally: configured startup and health readiness, retry settings, modulith's `modules.payment_command_endpoint.processing.timeout` (10s), element's typed repository types, module roots refusing unknown keys, element's chart deriving `HEALTH_READINESS_TIMEOUT` from the probe timeout. Running: one review of the three, beside the owner's `just build-workspace`. Proposed: `enableServiceLinks: false` in element's chart, so a Service whose name falls under a refusing root can't stop the pod; a test of a send-payment request exceeding its timeout (the `withTimeout` failure path, already there); the chart isn't rendered by any build.
 
 1. Phase 0 done: all five repos built green unmodified.
 2. Phases 1 to 4 done on swissknife 1.0.86 and pillar 1.0.63, all green, committed locally, not pushed (SSH to GitHub is blocked from the agent session). Swissknife `ce476da`, pillar `89b82f9`, modulith-example `5dad808`, element-service-example `8b6201c`, examples `328137a`.
