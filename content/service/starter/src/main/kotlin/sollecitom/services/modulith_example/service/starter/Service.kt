@@ -18,7 +18,7 @@ import sollecitom.libs.swissknife.kotlin.extensions.coroutines.nonCancellable
 import sollecitom.libs.swissknife.logger.core.loggable.Loggable
 import sollecitom.libs.swissknife.openapi.provider.provider.OpenApiProvider
 import sollecitom.libs.swissknife.pulsar.utils.pulsarClient
-import sollecitom.libs.swissknife.pulsar.utils.shutdown
+import sollecitom.libs.swissknife.pulsar.utils.shutdown as shutdownGracefully
 import sollecitom.libs.swissknife.readiness.domain.ClientAndCheck
 import sollecitom.libs.swissknife.readiness.domain.checkReadiness
 import sollecitom.libs.swissknife.readiness.domain.ifFailed
@@ -73,7 +73,8 @@ class Service(private val environment: Environment, generators: Generators) :
         mainHttpDrivingAdapter.shutdown()
         modules.shutdown()
         healthHttpDrivingAdapter.shutdown()
-        pulsarClient.value.shutdown()
+        // Pulsar's own immediate shutdown() member hides swissknife's logged, graceful one, until swissknife renames it.
+        pulsarClient.value.shutdownGracefully()
         meterRegistry.shutdown()
         logServiceStopped()
     }
