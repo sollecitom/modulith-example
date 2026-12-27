@@ -8,7 +8,7 @@ import sollecitom.libs.swissknife.kotlin.extensions.concurrency.VirtualThreads
 import sollecitom.libs.swissknife.logging.standard.configuration.configureLogging
 import sollecitom.libs.swissknife.web.service.domain.WebService
 
-fun main(args: Array<String>) = runBlocking(context = Dispatchers.VirtualThreads) { // no suspend coroutineScope {} or it won't work with Docker
+fun main() = runBlocking(context = Dispatchers.VirtualThreads) { // no suspend coroutineScope {} or it won't work with Docker
     val environment = StandardEnvironment()
     configureLogging(environment)
     val service = WebService.modulithExample(environment).stopOnJvmShutdown()
