@@ -2,7 +2,7 @@ package sollecitom.services.modulith_example.modules.account_event_processor.app
 
 import sollecitom.libs.pillar.messaging.domain.event.processing.EventHandler
 import sollecitom.libs.pillar.messaging.domain.event.processing.byType
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.correlation.core.domain.context.InvocationContext
 import sollecitom.libs.swissknife.messaging.domain.event.processing.ProcessEvent
 import sollecitom.libs.swissknife.messaging.domain.event.processing.processAsCompositeEvent
@@ -17,7 +17,7 @@ interface Application : EventHandler<AccountEvent> {
     companion object
 }
 
-private class ApplicationImplementation(private val publisher: MessagePublisher<AccountEvent>, coreDataGenerator: CoreDataGenerator, messagePropertyNames: MessagePropertyNames) : Application, MessagePropertyNames by messagePropertyNames, CoreDataGenerator by coreDataGenerator {
+private class ApplicationImplementation(private val publisher: MessagePublisher<AccountEvent>, generators: Generators, messagePropertyNames: MessagePropertyNames) : Application, MessagePropertyNames by messagePropertyNames, Generators by generators {
 
     private val handler = EventHandler.byType<AccountEvent>(
         mapOf(
@@ -62,5 +62,5 @@ private class ApplicationImplementation(private val publisher: MessagePublisher<
     }
 }
 
-context(generator: CoreDataGenerator, propertyNames: MessagePropertyNames)
-fun Application.Companion.create(publisher: MessagePublisher<AccountEvent>): Application = ApplicationImplementation(publisher = publisher, coreDataGenerator = generator, messagePropertyNames = propertyNames)
+context(generator: Generators, propertyNames: MessagePropertyNames)
+fun Application.Companion.create(publisher: MessagePublisher<AccountEvent>): Application = ApplicationImplementation(publisher = publisher, generators = generator, messagePropertyNames = propertyNames)

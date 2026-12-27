@@ -2,8 +2,8 @@ package sollecitom.services.modulith_example.service.test.specification
 
 import org.apache.pulsar.client.admin.PulsarAdmin
 import org.testcontainers.pulsar.PulsarContainer
-import sollecitom.libs.pillar.acme.conventions.CompanyConventions
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.pillar.acme.conventions.Conventions
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.messaging.domain.topic.Topic
 import sollecitom.libs.swissknife.pulsar.test.utils.admin
 import sollecitom.libs.swissknife.pulsar.utils.ensureTopicExistsWithSchema
@@ -16,7 +16,7 @@ import sollecitom.services.modulith_example.shared.serialization.avro.ModulithEx
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-interface ServiceTestSpecification : CoreDataGenerator, MonitoringEndpointsTestSpecification, PrometheusMetricsEndpointTestSpecification, OpenApiHttpEndpointTestSpecification, CompanyConventions, HttpApiDefinition, ModulesTestSpecification {
+interface ServiceTestSpecification : Generators, MonitoringEndpointsTestSpecification, PrometheusMetricsEndpointTestSpecification, OpenApiHttpEndpointTestSpecification, Conventions, HttpApiDefinition, ModulesTestSpecification {
 
     //    val openTelemetryCollector: LgtmStackContainer
     override val timeout: Duration get() = 30.seconds

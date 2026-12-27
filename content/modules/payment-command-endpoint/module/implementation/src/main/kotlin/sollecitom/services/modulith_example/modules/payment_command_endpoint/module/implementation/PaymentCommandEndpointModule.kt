@@ -5,10 +5,10 @@ import org.apache.pulsar.client.api.PulsarClient
 import sollecitom.libs.swissknife.configuration.domain.Environment
 import sollecitom.libs.swissknife.core.domain.locale.WithDefaultLocale
 import sollecitom.libs.swissknife.core.domain.text.Name
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
-import sollecitom.libs.swissknife.logger.core.loggable.Loggable
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.messaging.domain.message.properties.MessagePropertyNames
 import sollecitom.libs.swissknife.messaging.domain.message.publisher.MessagePublisher
+import sollecitom.libs.swissknife.service.domain.ModuleHost
 import sollecitom.libs.swissknife.service.domain.ServiceInfo
 import sollecitom.libs.swissknife.service.domain.ServiceModule
 import sollecitom.libs.swissknife.service.http.domain.ServiceModuleWithHttpDrivingAdapter
@@ -22,7 +22,7 @@ import sollecitom.services.modulith_example.modules.payment_command_endpoint.dom
 import sollecitom.services.modulith_example.shared.account.messaging.adapters.accountEvent
 import kotlin.time.Duration.Companion.seconds
 
-private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, serviceInfo: ServiceInfo, environment: Environment, defaultLocaleSettings: WithDefaultLocale, coreDataGenerator: CoreDataGenerator, messagePropertyNames: MessagePropertyNames, httpApiDefinition: HttpApiDefinition) : ServiceModuleWithHttpDrivingAdapter, WithDefaultLocale by defaultLocaleSettings, CoreDataGenerator by coreDataGenerator, MessagePropertyNames by messagePropertyNames, HttpApiDefinition by httpApiDefinition {
+private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, serviceInfo: ServiceInfo, environment: Environment, defaultLocaleSettings: WithDefaultLocale, generators: Generators, messagePropertyNames: MessagePropertyNames, httpApiDefinition: HttpApiDefinition) : ServiceModuleWithHttpDrivingAdapter, WithDefaultLocale by defaultLocaleSettings, Generators by generators, MessagePropertyNames by messagePropertyNames, HttpApiDefinition by httpApiDefinition {
 
     override val name get() = moduleName
     private val instanceInfo = serviceInfo.withModuleName(moduleName)
@@ -43,11 +43,11 @@ private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, serviceIn
         sendPaymentProcessingResultSubscriber.stop()
     }
 
-    companion object : Loggable() {
+    companion object {
 
         private val moduleName = "payment-command-endpoint".let(::Name)
     }
 }
 
-context(withLocale: WithDefaultLocale, generator: CoreDataGenerator, propertyNames: MessagePropertyNames, definition: HttpApiDefinition)
-fun ServiceModule.Companion.paymentCommandEndpoint(pulsarClient: PulsarClient, serviceInfo: ServiceInfo, environment: Environment): ServiceModule = PaymentCommandEndpointModule(pulsarClient, serviceInfo, environment, withLocale, generator, propertyNames, definition)
+context(withLocale: WithDefaultLocale, generator: Generators, propertyNames: MessagePropertyNames, definition: HttpApiDefinition)
+fun ModuleHost.paymentCommandEndpoint(pulsarClient: PulsarClient, serviceInfo: ServiceInfo, environment: Environment): ServiceModule = PaymentCommandEndpointModule(pulsarClient, serviceInfo, environment, withLocale, generator, propertyNames, definition)

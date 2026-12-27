@@ -4,4 +4,5 @@ plugins {
 
 dependencies {
     api(libs.swissknife.configuration.domain)
+    api(libs.swissknife.pulsar.utils)
 }

@@ -4,8 +4,8 @@ kotlinx-coroutines = "1.11.0"
 kotlin = "2.5.0"
 http4k = "6.61.0.0"
 sollecitom-gradle-plugins = "1.0.60"
-sollecitom-swissknife = "1.0.85"
-sollecitom-pillar = "1.0.62"
+sollecitom-swissknife = "1.0.86"
+sollecitom-pillar = "1.0.63"
 sollecitom-acme-schema-catalogue = "1.0.21"
 # plugins
 palantir-git-plugin = "5.2.0"
@@ -86,6 +86,7 @@ pillar-json-serialization-web-api = { module = "sollecitom.pillar:json-serializa
 pillar-web-api-utils = { module = "sollecitom.pillar:web-api-utils", version.ref = "sollecitom-pillar" }
 pillar-web-api-test-utils = { module = "sollecitom.pillar:web-api-test-utils", version.ref = "sollecitom-pillar" }
 pillar-openapi-rules = { module = "sollecitom.pillar:open-api-rules", version.ref = "sollecitom-pillar" }
+pillar-openapi-conventions = { module = "sollecitom.pillar:open-api-conventions", version.ref = "sollecitom-pillar" }
 pillar-avro-serialization-ddd = { module = "sollecitom.pillar:avro-serialization-ddd", version.ref = "sollecitom-pillar" }
 pillar-avro-serialization-core = { module = "sollecitom.pillar:avro-serialization-core", version.ref = "sollecitom-pillar" }
 pillar-avro-serialization-correlation-core = { module = "sollecitom.pillar:avro-serialization-correlation-core", version.ref = "sollecitom-pillar" }

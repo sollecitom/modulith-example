@@ -4,7 +4,7 @@ import org.apache.pulsar.client.api.ConsumerBuilder
 import org.apache.pulsar.client.api.ProducerBuilder
 import org.apache.pulsar.client.api.PulsarClient
 import sollecitom.libs.swissknife.core.domain.identity.InstanceInfo
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.messaging.domain.message.connector.MessageConnector
 import sollecitom.libs.swissknife.messaging.domain.message.publisher.MessagePublisher
 import sollecitom.libs.swissknife.messaging.domain.message.source.MessageSource
@@ -22,11 +22,16 @@ private class PulsarAccountEventConnector(
         instanceInfo: InstanceInfo,
         customizeConsumer: ConsumerBuilder<AccountEvent>.() -> ConsumerBuilder<AccountEvent>,
         customizeProducer: ProducerBuilder<AccountEvent>.() -> ProducerBuilder<AccountEvent>,
-        coreDataGenerator: CoreDataGenerator
+        generators: Generators
     ) : this(
         source = MessageSource.accountEvents(pulsar, instanceInfo, customizeConsumer),
-        publisher = with(coreDataGenerator) { MessagePublisher.accountEvent(pulsar, instanceInfo, customizeProducer) }
+        publisher = with(generators) { MessagePublisher.accountEvent(pulsar, instanceInfo, customizeProducer) }
     )
+
+    // Both delegates bring their own logger; the connector logs under its own name.
+    override val logger get() = super<MessageConnector>.logger
+    override fun logger() = super<MessageConnector>.logger()
+    override fun logger(name: String) = super<MessageConnector>.logger(name)
 
     override suspend fun start() {
         publisher.start()
@@ -39,7 +44,7 @@ private class PulsarAccountEventConnector(
     }
 }
 
-context(generator: CoreDataGenerator)
+context(generator: Generators)
 fun MessageConnector.Companion.accountEvents(
     pulsar: PulsarClient,
     instanceInfo: InstanceInfo,

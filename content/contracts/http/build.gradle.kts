@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    api(libs.swissknife.openapi.provider)
+    api(libs.pillar.openapi.conventions)
     api(libs.swissknife.openapi.parser)
     api(libs.pillar.http.api.conventions)
 

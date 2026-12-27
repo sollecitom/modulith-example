@@ -8,7 +8,7 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.json.serialization.test.utils.AcmeJsonSerdeTestSpecification
 import sollecitom.libs.swissknife.core.test.utils.testProvider
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.application.model.result.ApplicationResult
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.application.model.result.ApplicationResult.Failed
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.application.model.result.ApplicationResult.Failed.CannotTargetSourceAccount
@@ -21,7 +21,7 @@ import sollecitom.services.modulith_example.shared.account.domain.model.referenc
 import sollecitom.services.modulith_example.shared.account.domain.test.utils.create
 
 @TestInstance(PER_CLASS)
-class ResultJsonSerializationTests : AcmeJsonSerdeTestSpecification<ApplicationResult>, CoreDataGenerator by CoreDataGenerator.testProvider {
+class ResultJsonSerializationTests : AcmeJsonSerdeTestSpecification<ApplicationResult>, Generators by Generators.testProvider {
 
     override val jsonSerde get() = ApplicationResult.jsonSerde
 

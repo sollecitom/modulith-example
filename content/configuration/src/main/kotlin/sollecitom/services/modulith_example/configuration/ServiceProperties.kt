@@ -1,6 +1,7 @@
 package sollecitom.services.modulith_example.configuration
 
 import sollecitom.libs.swissknife.configuration.domain.EnvironmentKey
+import sollecitom.libs.swissknife.pulsar.utils.PulsarClientConfiguration
 
 object ServiceProperties {
 
@@ -9,8 +10,7 @@ object ServiceProperties {
 
     val instanceNodeName get() = EnvironmentKey.instanceNodeName
     val instanceGroupName get() = EnvironmentKey.instanceGroupName
-    const val pulsarConfigurationRoot = "pulsar.configuration"
-    val pulsarBrokerUrl = EnvironmentKey.javaURI().required("pulsar.broker.url")
+    val pulsar = PulsarClientConfiguration(root = "pulsar")
 
     val openTelemetryEndpointUrl = EnvironmentKey.javaURI().required("opentelemetry.endpoint.url")
 }

@@ -3,7 +3,7 @@ package sollecitom.services.modulith_example.service.test.containerized
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.pulsar.PulsarContainer
 import org.testcontainers.utility.DockerImageName
-import sollecitom.libs.pillar.acme.conventions.CompanyConventions
+import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.swissknife.core.domain.identity.factory.invoke
 import sollecitom.libs.swissknife.core.domain.networking.Port
 import sollecitom.libs.swissknife.core.domain.text.Name
@@ -21,7 +21,7 @@ import sollecitom.services.modulith_example.configuration.ServiceProperties
 import sollecitom.services.modulith_example.service.test.containerized.ModulithExampleServiceContainer.Companion.DEFAULT_PROJECT_PATH
 
 
-context(ids: UniqueIdGenerator, randomGenerator: RandomGenerator, conventions: CompanyConventions)
+context(ids: UniqueIdGenerator, randomGenerator: RandomGenerator, conventions: Conventions)
 fun newModulithExampleServiceContainer(pulsar: PulsarContainer, servicePort: Int = 8090, healthPort: Int = 8091, instanceNodeName: Name = ids.newId().stringValue.let(::Name)): ModulithExampleServiceContainer {
 //fun newModulithExampleServiceContainer(postgres: PostgresDockerContainer, pulsar: PulsarContainer, servicePort: Int = 8090, healthPort: Int = 8091, instanceNodeName: Name = newId().stringValue.let(::Name)): ModulithExampleServiceContainer {
 
@@ -34,7 +34,7 @@ fun newModulithExampleServiceContainer(pulsar: PulsarContainer, servicePort: Int
 //        ServiceProperties.postgresPassword.environmentName to postgres.password
 //    )
     val pulsarEnv = mapOf(
-        ServiceProperties.pulsarBrokerUrl.environmentName to "pulsar://${pulsar.networkAlias}:${PulsarContainer.BROKER_PORT}",
+        ServiceProperties.pulsar.brokerUrl.environmentName to "pulsar://${pulsar.networkAlias}:${PulsarContainer.BROKER_PORT}",
     )
     val serviceEnv = mapOf(
         ServiceProperties.instanceGroupName.environmentName to "modulith-example-service", // this is passed because there might be more than 1 deployment

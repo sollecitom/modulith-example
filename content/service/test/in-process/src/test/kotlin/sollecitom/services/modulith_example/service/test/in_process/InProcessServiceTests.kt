@@ -8,12 +8,12 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.acme.conventions.AcmeConventions
-import sollecitom.libs.pillar.acme.conventions.CompanyConventions
+import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.swissknife.core.domain.identity.factory.invoke
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.logger.core.LoggingLevel
 import sollecitom.libs.swissknife.logging.standard.configuration.configureLogging
 import sollecitom.libs.swissknife.pulsar.test.utils.newPulsarContainer
@@ -24,7 +24,7 @@ import sollecitom.services.modulith_example.service.test.specification.ServiceTe
 import kotlin.time.Duration.Companion.seconds
 
 @TestInstance(PER_CLASS)
-class InProcessServiceTests : ServiceTestSpecification, CoreDataGenerator by CoreDataGenerator.testProvider, CompanyConventions by AcmeConventions {
+class InProcessServiceTests : ServiceTestSpecification, Generators by Generators.testProvider, Conventions by AcmeConventions {
 
     init {
         configureLogging(defaultMinimumLoggingLevel = LoggingLevel.INFO)
@@ -51,7 +51,7 @@ class InProcessServiceTests : ServiceTestSpecification, CoreDataGenerator by Cor
 //    }
     private val pulsarProperties by lazy {
         mapOf(
-            ServiceProperties.pulsarBrokerUrl to pulsar.pulsarBrokerUrl
+            ServiceProperties.pulsar.brokerUrl to pulsar.pulsarBrokerUrl
         )
     }
     private val serviceInstanceProperties = mapOf(

@@ -4,7 +4,7 @@ import org.apache.pulsar.client.api.ProducerBuilder
 import org.apache.pulsar.client.api.PulsarClient
 import sollecitom.libs.pillar.messaging.pulsar.avro.newMessageProducer
 import sollecitom.libs.swissknife.core.domain.identity.InstanceInfo
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.correlation.core.domain.context.InvocationContext
 import sollecitom.libs.swissknife.logger.core.loggable.Loggable
 import sollecitom.libs.swissknife.messaging.domain.message.Message
@@ -20,8 +20,8 @@ private class PulsarAccountEventPublisher(
     pulsar: PulsarClient,
     instanceInfo: InstanceInfo,
     customizeProducer: ProducerBuilder<AccountEvent>.() -> ProducerBuilder<AccountEvent>,
-    coreDataGenerator: CoreDataGenerator
-) : MessagePublisher<AccountEvent>, CoreDataGenerator by coreDataGenerator, MessageConverter<AccountEvent> by ModulithExampleEventTopics.accountEvents {
+    generators: Generators
+) : MessagePublisher<AccountEvent>, Generators by generators, MessageConverter<AccountEvent> by ModulithExampleEventTopics.accountEvents {
 
     private val messageProducer = pulsar.newMessageProducer(ModulithExampleEventTopics.accountEvents, instanceInfo, customizeProducer)
 
@@ -39,7 +39,7 @@ private class PulsarAccountEventPublisher(
     companion object : Loggable()
 }
 
-context(generator: CoreDataGenerator)
+context(generator: Generators)
 fun MessagePublisher.Companion.accountEvent(
     pulsar: PulsarClient,
     instanceInfo: InstanceInfo,

@@ -8,12 +8,12 @@ import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import org.testcontainers.containers.Network
 import org.testcontainers.pulsar.PulsarContainer
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
-import sollecitom.libs.pillar.acme.conventions.CompanyConventions
+import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.web.api.test.utils.local.pod.testContainers
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.logger.core.LoggingLevel
 import sollecitom.libs.swissknife.logging.standard.configuration.configureLogging
 import sollecitom.libs.swissknife.pulsar.test.utils.newPulsarContainer
@@ -24,7 +24,7 @@ import sollecitom.services.modulith_example.service.test.specification.ServiceTe
 import kotlin.time.Duration.Companion.seconds
 
 @TestInstance(PER_CLASS)
-class ContainerizedServiceTests : ServiceTestSpecification, CoreDataGenerator by CoreDataGenerator.testProvider, CompanyConventions by ExampleConventions {
+class ContainerizedServiceTests : ServiceTestSpecification, Generators by Generators.testProvider, Conventions by ExampleConventions {
 
     private val network = Network.newNetwork()
 //    override val openTelemetryCollector = GrafanaOpenTelemetryStack.newContainer().withNetworkAndAliases(network)

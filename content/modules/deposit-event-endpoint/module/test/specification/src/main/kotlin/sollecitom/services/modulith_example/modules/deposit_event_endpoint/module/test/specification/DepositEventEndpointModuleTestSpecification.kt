@@ -12,7 +12,7 @@ import org.http4k.core.Status
 import org.junit.jupiter.api.Test
 import org.testcontainers.pulsar.PulsarContainer
 import sollecitom.libs.pillar.web.api.utils.api.withInvocationContext
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.correlation.core.test.utils.testWithInvocationContext
 import sollecitom.libs.swissknife.ddd.domain.Event
 import sollecitom.libs.swissknife.ddd.test.utils.asEvent
@@ -40,7 +40,7 @@ import sollecitom.services.modulith_example.shared.account.domain.test.utils.cre
 import sollecitom.services.modulith_example.shared.account.serialization.avro.event.accountEvent
 import sollecitom.services.modulith_example.shared.serialization.avro.ModulithExampleEventAvroSerdes
 
-interface DepositEventEndpointModuleTestSpecification : WithHttpDrivingAdapterTestSpecification, CoreDataGenerator, HttpApiDefinition, MessagePropertyNames {
+interface DepositEventEndpointModuleTestSpecification : WithHttpDrivingAdapterTestSpecification, Generators, HttpApiDefinition, MessagePropertyNames {
 
     val accountEventsTopic: Topic
     val pulsar: PulsarContainer

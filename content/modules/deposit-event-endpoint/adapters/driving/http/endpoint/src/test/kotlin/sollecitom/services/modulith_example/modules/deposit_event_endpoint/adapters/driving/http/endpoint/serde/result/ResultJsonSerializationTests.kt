@@ -5,11 +5,11 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.json.serialization.test.utils.AcmeJsonSerdeTestSpecification
 import sollecitom.libs.swissknife.core.test.utils.testProvider
-import sollecitom.libs.swissknife.core.utils.CoreDataGenerator
+import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.services.modulith_example.modules.deposit_event_endpoint.application.model.result.ApplicationResult
 
 @TestInstance(PER_CLASS)
-class ResultJsonSerializationTests : AcmeJsonSerdeTestSpecification<ApplicationResult>, CoreDataGenerator by CoreDataGenerator.testProvider {
+class ResultJsonSerializationTests : AcmeJsonSerdeTestSpecification<ApplicationResult>, Generators by Generators.testProvider {
 
     override val jsonSerde get() = ApplicationResult.jsonSerde
 
