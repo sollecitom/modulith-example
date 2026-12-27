@@ -22,4 +22,6 @@ dependencies {
     containerBasedServiceTestImplementation(libs.pillar.acme.business.domain)
     containerBasedServiceTestImplementation(libs.pillar.messaging.conventions)
     containerBasedServiceTestImplementation(libs.pillar.web.api.test.utils)
+
+    "containerBasedServiceTestRuntimeOnly"(projects.sharedTestLogging)
 }

@@ -1,7 +1,7 @@
 package sollecitom.services.modulith_example.configuration
 
 import sollecitom.libs.swissknife.configuration.domain.EnvironmentKey
-import sollecitom.libs.swissknife.pulsar.utils.PulsarClientConfiguration
+import sollecitom.libs.swissknife.pulsar.domain.PulsarClientConfiguration
 
 object ServiceProperties {
 

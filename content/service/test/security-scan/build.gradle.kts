@@ -13,4 +13,6 @@ configure<SecurityScanConvention.Extension> {
 
 dependencies {
     securityScanImplementation(libs.swissknife.security.scan)
+
+    "securityScanRuntimeOnly"(projects.sharedTestLogging)
 }

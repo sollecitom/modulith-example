@@ -14,21 +14,17 @@ import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.Generators
-import sollecitom.libs.swissknife.logger.core.LoggingLevel
-import sollecitom.libs.swissknife.logging.standard.configuration.configureLogging
 import sollecitom.libs.swissknife.pulsar.test.utils.newPulsarContainer
 import sollecitom.libs.swissknife.web.api.test.utils.withResponseTimeout
+import sollecitom.libs.swissknife.web.service.domain.WebService
 import sollecitom.services.modulith_example.configuration.ServiceProperties
-import sollecitom.services.modulith_example.service.starter.Service
+import sollecitom.services.modulith_example.service.starter.modulithExample
 import sollecitom.services.modulith_example.service.test.specification.ServiceTestSpecification
 import kotlin.time.Duration.Companion.seconds
 
 @TestInstance(PER_CLASS)
 class InProcessServiceTests : ServiceTestSpecification, Generators by Generators.testProvider, Conventions by AcmeConventions {
 
-    init {
-        configureLogging(defaultMinimumLoggingLevel = LoggingLevel.INFO)
-    }
 
     //    override val openTelemetryCollector = GrafanaOpenTelemetryStack.newContainer()
     override val pulsar = newPulsarContainer()
@@ -59,7 +55,7 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
         EnvironmentKey.instanceGroupName to "modulith-example-service"
     )
     private val environment by lazy { Environment.from(httpServerProperties + pulsarProperties + serviceInstanceProperties) }
-    override val service by lazy { Service(environment) }
+    override val service by lazy { WebService.modulithExample(environment) }
     override val httpClient = ApacheAsyncClient.withResponseTimeout(20.seconds)
 
     @BeforeAll

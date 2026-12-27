@@ -4,24 +4,26 @@ import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.pillar.openapi.conventions.WithStandardLocation
 import sollecitom.libs.pillar.prometheus.micrometer.prometheusMeterRegistry
-import sollecitom.libs.pillar.prometheus.micrometer.shutdown
 import sollecitom.libs.pillar.service.logging.logServiceStarted
 import sollecitom.libs.pillar.service.logging.logServiceStopped
 import sollecitom.libs.pillar.web.api.utils.api.EndpointHttpDrivingAdapter
 import sollecitom.libs.pillar.web.api.utils.api.create
 import sollecitom.libs.swissknife.configuration.domain.Environment
+import sollecitom.libs.swissknife.core.domain.lifecycle.LifecycleManager
 import sollecitom.libs.swissknife.core.domain.lifecycle.shutdown
+import sollecitom.libs.swissknife.core.domain.lifecycle.standard
 import sollecitom.libs.swissknife.core.domain.text.Name
 import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.core.utils.from
-import sollecitom.libs.swissknife.kotlin.extensions.coroutines.nonCancellable
 import sollecitom.libs.swissknife.logger.core.loggable.Loggable
+import sollecitom.libs.swissknife.micrometer.utils.shutdown
 import sollecitom.libs.swissknife.openapi.provider.provider.OpenApiProvider
 import sollecitom.libs.swissknife.pulsar.utils.pulsarClient
-import sollecitom.libs.swissknife.pulsar.utils.shutdown as shutdownGracefully
+import sollecitom.libs.swissknife.pulsar.utils.shutdown
 import sollecitom.libs.swissknife.readiness.domain.ClientAndCheck
 import sollecitom.libs.swissknife.readiness.domain.checkReadiness
 import sollecitom.libs.swissknife.readiness.domain.ifFailed
+import sollecitom.libs.swissknife.service.domain.ModuleHost
 import sollecitom.libs.swissknife.service.domain.ServiceInfo
 import sollecitom.libs.swissknife.service.domain.fromEnvironment
 import sollecitom.libs.swissknife.service.domain.shutdown
@@ -36,23 +38,26 @@ import sollecitom.services.modulith_example.configuration.ServiceProperties
 import sollecitom.services.modulith_example.modules.deposit_event_endpoint.module.implementation.depositEventEndpoint
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.module.implementation.paymentCommandEndpoint
 
-class Service(private val environment: Environment, generators: Generators) :
+/** The modulith example service, configured from [environment]. */
+fun WebService.Companion.modulithExample(environment: Environment, generators: Generators = Generators.from(environment)): WebService = Service(environment, generators)
+
+private class Service(private val environment: Environment, generators: Generators) :
     WebService,
+    ModuleHost,
     Generators by generators,
     Conventions by ExampleConventions,
+    ServiceInfo by ServiceInfo.fromEnvironment(environment, serviceName),
+    LifecycleManager by LifecycleManager.standard,
     OpenApiProvider by OpenApiProvider.WithStandardLocation {
-
-    constructor(environment: Environment) : this(environment = environment, generators = Generators.from(environment))
 
     //    private val openTelemetry = OpenTelemetryModule.withOpenTelemetryEndpointUrl(endpointUrl = openTelemetryEndpointUrl(environment))
     private val meterRegistry = prometheusMeterRegistry()
-    private val instanceInfo = ServiceInfo.fromEnvironment(environment, serviceName)
-    private val pulsarClient = ClientAndCheck.pulsarClient(environment, configurationRoot = ServiceProperties.pulsar.root)
+    private val pulsarClient = ClientAndCheck.pulsarClient(environment, ServiceProperties.pulsar)
     private val drivenAdapters = setOf(pulsarClient)
 
     override val modules = setOf(
-        depositEventEndpoint(pulsarClient.value, instanceInfo, environment), // TODO where's the account event processor?
-        paymentCommandEndpoint(pulsarClient.value, instanceInfo, environment),
+        depositEventEndpoint(pulsarClient.value, environment), // TODO where's the account event processor?
+        paymentCommandEndpoint(pulsarClient.value, environment),
     )
 
     private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, checks = drivenAdapters.http4kReadinessChecks)
@@ -68,20 +73,19 @@ class Service(private val environment: Environment, generators: Generators) :
         logServiceStarted()
     }
 
-    override suspend fun stop() = nonCancellable {
+    override suspend fun stop() = stopAll {
 
         mainHttpDrivingAdapter.shutdown()
         modules.shutdown()
         healthHttpDrivingAdapter.shutdown()
-        // Pulsar's own immediate shutdown() member hides swissknife's logged, graceful one, until swissknife renames it.
-        pulsarClient.value.shutdownGracefully()
+        pulsarClient.shutdown()
         meterRegistry.shutdown()
         logServiceStopped()
     }
 
     private suspend fun ensureDrivenAdaptersAreReady() = drivenAdapters.checkReadiness().ifFailed { error(it.reason) }
 
-    companion object : Loggable() {
+    private companion object : Loggable() {
 
         val serviceName = "modulith-example-service".let(::Name)
     }

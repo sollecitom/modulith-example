@@ -28,11 +28,6 @@ private class PulsarAccountEventConnector(
         publisher = with(generators) { MessagePublisher.accountEvent(pulsar, instanceInfo, customizeProducer) }
     )
 
-    // Both delegates bring their own logger; the connector logs under its own name.
-    override val logger get() = super<MessageConnector>.logger
-    override fun logger() = super<MessageConnector>.logger()
-    override fun logger(name: String) = super<MessageConnector>.logger(name)
-
     override suspend fun start() {
         publisher.start()
         source.start()

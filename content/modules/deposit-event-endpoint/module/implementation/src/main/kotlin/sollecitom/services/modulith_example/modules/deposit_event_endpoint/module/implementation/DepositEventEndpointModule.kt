@@ -10,6 +10,7 @@ import sollecitom.libs.swissknife.messaging.domain.message.publisher.MessagePubl
 import sollecitom.libs.swissknife.service.domain.ModuleHost
 import sollecitom.libs.swissknife.service.domain.ServiceInfo
 import sollecitom.libs.swissknife.service.domain.ServiceModule
+import sollecitom.libs.swissknife.service.domain.withModuleName
 import sollecitom.libs.swissknife.service.http.domain.ServiceModuleWithHttpDrivingAdapter
 import sollecitom.libs.swissknife.web.api.utils.api.HttpApiDefinition
 import sollecitom.services.modulith_example.modules.deposit_event_endpoint.adapters.driving.http.endpoint.DepositEventEndpoint
@@ -17,10 +18,10 @@ import sollecitom.services.modulith_example.modules.deposit_event_endpoint.appli
 import sollecitom.services.modulith_example.modules.deposit_event_endpoint.application.model.create
 import sollecitom.services.modulith_example.shared.account.messaging.adapters.accountEvent
 
-private class DepositEventEndpointModule(pulsarClient: PulsarClient, serviceInfo: ServiceInfo, environment: Environment, defaultLocaleSettings: WithDefaultLocale, generators: Generators, messagePropertyNames: MessagePropertyNames, httpApiDefinition: HttpApiDefinition) : ServiceModuleWithHttpDrivingAdapter, WithDefaultLocale by defaultLocaleSettings, Generators by generators, MessagePropertyNames by messagePropertyNames, HttpApiDefinition by httpApiDefinition {
+private class DepositEventEndpointModule(pulsarClient: PulsarClient, service: ServiceInfo, defaultLocaleSettings: WithDefaultLocale, generators: Generators, messagePropertyNames: MessagePropertyNames, httpApiDefinition: HttpApiDefinition) : ServiceModuleWithHttpDrivingAdapter, WithDefaultLocale by defaultLocaleSettings, Generators by generators, MessagePropertyNames by messagePropertyNames, HttpApiDefinition by httpApiDefinition {
 
     override val name get() = moduleName
-    private val instanceInfo = serviceInfo.withModuleName(moduleName)
+    private val instanceInfo = service.withModuleName(moduleName)
     private val accountEventPublisher = MessagePublisher.accountEvent(pulsarClient, instanceInfo)
     private val application = Application.create(publisher = accountEventPublisher)
     override val httpEndpoints = setOf(
@@ -37,5 +38,9 @@ private class DepositEventEndpointModule(pulsarClient: PulsarClient, serviceInfo
     }
 }
 
-context(withLocale: WithDefaultLocale, generator: Generators, propertyNames: MessagePropertyNames, definition: HttpApiDefinition)
-fun ModuleHost.depositEventEndpoint(pulsarClient: PulsarClient, serviceInfo: ServiceInfo, environment: Environment): ServiceModule = DepositEventEndpointModule(pulsarClient, serviceInfo, environment, withLocale, generator, propertyNames, definition)
+/**
+ * The module receiving deposit events over HTTP and publishing them through [pulsarClient], as part of the [service] instance.
+ * It extends [ModuleHost] so it's offered only where a service declares its modules, and takes [environment] because a module may read its configuration from there.
+ */
+context(service: ServiceInfo, withLocale: WithDefaultLocale, generator: Generators, propertyNames: MessagePropertyNames, definition: HttpApiDefinition)
+fun ModuleHost.depositEventEndpoint(pulsarClient: PulsarClient, environment: Environment): ServiceModule = DepositEventEndpointModule(pulsarClient, service, withLocale, generator, propertyNames, definition)

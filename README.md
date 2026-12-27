@@ -4,6 +4,18 @@ A modular monolith to act as template for Kotlin services.
 
 The planned refactoring of the service shape, across swissknife, pillar, this template, and element-service-example, is documented in [docs/service-shape-refactoring-plan.md](docs/service-shape-refactoring-plan.md).
 
+## Service shape
+
+The service is assembled in `content/service/starter`. Its callers, the starter and the service tests, only ever see a `WebService`, created with `WebService.modulithExample(environment)`; the class behind it is private.
+
+- The class puts its capabilities in scope once, by delegation in its header: the generators, the company conventions, the instance's identity (`ServiceInfo`), the lifecycle manager and the OpenAPI definition. Module factories and the service's log bookends take what they need from that context.
+- It declares its modules as a set. Each module's factory extends `ModuleHost`, so it's offered only where a service declares its modules, and takes the environment, as any module may read its configuration from there.
+- It declares its driven adapters as a set, from which both the health checks and the readiness check at start-up derive.
+- `start()` fails fast: it checks the driven adapters are ready, then starts the modules and the HTTP driving adapters.
+- `stop()` is one `stopAll { … }`, each component's `shutdown()` one step in it. Every step runs even when an earlier one fails, each is logged under its component's name, and the failures are thrown together at the end, so a component left running never goes unnoticed.
+
+Tests never configure logging themselves, because tests run in parallel and the logging configuration is process-wide. Each test JVM configures it once, before any test runs, through the JUnit Platform session listener in `content/shared/test/logging`, which every module with tests takes as a test runtime dependency. The standard logging environment variables still override its levels and format.
+
 ## Scenario
 
 The service showcases a banking application. In this much simplified example:

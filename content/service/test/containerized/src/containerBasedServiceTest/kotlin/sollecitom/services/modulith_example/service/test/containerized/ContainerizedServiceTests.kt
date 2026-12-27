@@ -14,8 +14,6 @@ import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.Generators
-import sollecitom.libs.swissknife.logger.core.LoggingLevel
-import sollecitom.libs.swissknife.logging.standard.configuration.configureLogging
 import sollecitom.libs.swissknife.pulsar.test.utils.newPulsarContainer
 import sollecitom.libs.swissknife.pulsar.test.utils.withNetworkAndAliases
 import sollecitom.libs.swissknife.web.api.test.utils.local.pod.LocalPodWithWebDrivingAdapter
@@ -34,9 +32,6 @@ class ContainerizedServiceTests : ServiceTestSpecification, Generators by Genera
     override val httpClient = ApacheAsyncClient.withResponseTimeout(20.seconds)
     override val timeout = 30.seconds
 
-    init {
-        configureLogging(defaultMinimumLoggingLevel = LoggingLevel.INFO)
-    }
 
     @BeforeAll
     fun beforeAll() {

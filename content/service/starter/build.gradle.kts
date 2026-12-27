@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.pillar.acme.business.domain)
     implementation(libs.pillar.service.logging)
     implementation(libs.pillar.prometheus.micrometer.registry)
+    implementation(libs.swissknife.micrometer.utils)
     implementation(libs.swissknife.web.openapi.utils)
     implementation(libs.swissknife.sql.postgres.utils)
     implementation(libs.swissknife.pulsar.utils)

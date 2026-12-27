@@ -20,4 +20,6 @@ dependencies {
     testImplementation(libs.swissknife.correlation.core.test.utils)
     testImplementation(libs.swissknife.resource.utils)
     testImplementation(libs.swissknife.openapi.validation.http4k.test.utils)
+
+    testRuntimeOnly(projects.sharedTestLogging)
 }

@@ -6,8 +6,6 @@ import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.http.api.conventions.companyWide
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.Generators
-import sollecitom.libs.swissknife.logger.core.LoggingLevel
-import sollecitom.libs.swissknife.logging.standard.configuration.configureLogging
 import sollecitom.libs.swissknife.openapi.provider.provider.OpenApiProvider
 import sollecitom.libs.pillar.openapi.conventions.WithStandardLocation
 import sollecitom.libs.swissknife.openapi.validation.http4k.test.utils.WithHttp4kOpenApiValidationSupport
@@ -21,9 +19,6 @@ class PaymentCommandEndpointHttpDrivingAdapterContractTests : WithHttp4kOpenApiV
 
     override val openApiValidator = Http4kOpenApiValidator(openApi)
 
-    init {
-        configureLogging(defaultMinimumLoggingLevel = LoggingLevel.INFO)
-    }
 
     @Nested
     inner class SendPaymentCommandEndpoint : SendPaymentCommandEndpointHttpTestSpecification, WithHttp4kOpenApiValidationSupport by this, HttpApiDefinition by this, Generators by this, LocalHttpDrivingAdapterTestSpecification by this
