@@ -4,7 +4,7 @@ Date: 27 December 2026. Status: in progress. This document is the complete brief
 
 ## Where things stand
 
-27 December 2026, 19:28 GMT.
+27 December 2026, 20:56 GMT.
 
 1. Phase 0 done: all five repos built green unmodified.
 2. Phases 1 to 4 done on swissknife 1.0.86 and pillar 1.0.63, all green, committed locally, not pushed (SSH to GitHub is blocked from the agent session). Swissknife `ce476da`, pillar `89b82f9`, modulith-example `5dad808`, element-service-example `8b6201c`, examples `328137a`.
