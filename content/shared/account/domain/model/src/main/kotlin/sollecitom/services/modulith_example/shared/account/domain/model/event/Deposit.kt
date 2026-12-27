@@ -14,7 +14,7 @@ data class Deposit(val targetAccount: AccountReference, val amount: CurrencyAmou
     override val type: Happening.Type get() = Companion.type
 
     companion object {
-        val type = Happening.Type(name = "deposit".let(::Name), version = 1.let(::IntVersion))
+        val type = Happening.Type(name = Name("deposit"), version = IntVersion(1))
     }
 }
 

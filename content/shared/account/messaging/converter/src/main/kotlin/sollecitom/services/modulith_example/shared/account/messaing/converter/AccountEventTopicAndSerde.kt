@@ -8,7 +8,7 @@ import sollecitom.services.modulith_example.shared.account.serialization.avro.ev
 import sollecitom.services.modulith_example.shared.messaging.topics.ModulithExampleEventTopics
 import sollecitom.services.modulith_example.shared.serialization.avro.ModulithExampleEventAvroSerdes
 
-private val accountEventTopic = "persistent://acme/banking/account-events".let(Topic::parse)
+private val accountEventTopic = Topic.parse("persistent://acme/banking/account-events")
 private val accountEventTopicAndSerde by lazy { TopicAndSerde(accountEventTopic, ModulithExampleEventAvroSerdes.accountEvent, AccountEventData.messageConverter) }
 
 val ModulithExampleEventTopics.accountEvents: TopicAndSerde<Event.Composite<AccountEventData>> get() = accountEventTopicAndSerde

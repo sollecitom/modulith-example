@@ -34,7 +34,7 @@ private class DepositEventEndpointModule(pulsarClient: PulsarClient, service: Se
 
     companion object {
 
-        private val moduleName = "deposit-event-endpoint".let(::Name)
+        private val moduleName = Name("deposit-event-endpoint")
     }
 }
 

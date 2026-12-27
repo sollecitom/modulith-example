@@ -46,7 +46,7 @@ private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, service: 
 
     companion object {
 
-        private val moduleName = "payment-command-endpoint".let(::Name)
+        private val moduleName = Name("payment-command-endpoint")
     }
 }
 

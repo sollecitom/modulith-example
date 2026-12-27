@@ -14,7 +14,7 @@ data class InboundPayment(val targetAccount: AccountReference, val amount: Curre
     override val type: Happening.Type get() = Companion.type
 
     companion object {
-        val type = Happening.Type(name = "inbound-payment".let(::Name), version = 1.let(::IntVersion))
+        val type = Happening.Type(name = Name("inbound-payment"), version = IntVersion(1))
     }
 }
 

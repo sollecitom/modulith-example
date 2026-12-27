@@ -18,9 +18,9 @@ import sollecitom.libs.swissknife.core.utils.from
 import sollecitom.libs.swissknife.logger.core.loggable.Loggable
 import sollecitom.libs.swissknife.micrometer.utils.shutdown
 import sollecitom.libs.swissknife.openapi.provider.provider.OpenApiProvider
-import sollecitom.libs.swissknife.pulsar.utils.pulsarClient
+import sollecitom.libs.swissknife.pulsar.utils.newClient
 import sollecitom.libs.swissknife.pulsar.utils.shutdown
-import sollecitom.libs.swissknife.readiness.domain.ClientAndCheck
+import sollecitom.libs.swissknife.pulsar.utils.withReadinessCheck
 import sollecitom.libs.swissknife.readiness.domain.checkReadiness
 import sollecitom.libs.swissknife.readiness.domain.ifFailed
 import sollecitom.libs.swissknife.service.domain.ModuleHost
@@ -38,7 +38,6 @@ import sollecitom.services.modulith_example.configuration.ServiceProperties
 import sollecitom.services.modulith_example.modules.deposit_event_endpoint.module.implementation.depositEventEndpoint
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.module.implementation.paymentCommandEndpoint
 
-/** The modulith example service, configured from [environment]. */
 fun WebService.Companion.modulithExample(environment: Environment, generators: Generators = Generators.from(environment)): WebService = Service(environment, generators)
 
 private class Service(private val environment: Environment, generators: Generators) :
@@ -50,13 +49,13 @@ private class Service(private val environment: Environment, generators: Generato
     LifecycleManager by LifecycleManager.standard,
     OpenApiProvider by OpenApiProvider.WithStandardLocation {
 
-    //    private val openTelemetry = OpenTelemetryModule.withOpenTelemetryEndpointUrl(endpointUrl = openTelemetryEndpointUrl(environment))
+    //    private val openTelemetry = OpenTelemetryModule.withOpenTelemetryEndpointUrl(endpointUrl = openTelemetryEndpointUrl(environment)) // TODO finish this when you have time
     private val meterRegistry = prometheusMeterRegistry()
-    private val pulsarClient = ClientAndCheck.pulsarClient(environment, ServiceProperties.pulsar)
+    private val pulsarClient = ServiceProperties.pulsar.newClient(environment).withReadinessCheck()
     private val drivenAdapters = setOf(pulsarClient)
 
-    override val modules = setOf(
-        depositEventEndpoint(pulsarClient.value, environment), // TODO where's the account event processor?
+    override val modules = setOf( // TODO add account event processor when ready
+        depositEventEndpoint(pulsarClient.value, environment),
         paymentCommandEndpoint(pulsarClient.value, environment),
     )
 
@@ -89,6 +88,6 @@ private class Service(private val environment: Environment, generators: Generato
 
     private companion object : Loggable() {
 
-        val serviceName = "modulith-example-service".let(::Name)
+        val serviceName = Name("modulith-example-service")
     }
 }

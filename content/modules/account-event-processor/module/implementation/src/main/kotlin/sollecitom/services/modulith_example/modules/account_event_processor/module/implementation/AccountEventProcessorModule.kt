@@ -39,7 +39,7 @@ private class AccountEventProcessorModule(pulsarClient: PulsarClient, service: S
 
     companion object {
 
-        private val moduleName = "account-event-processor".let(::Name)
+        private val moduleName = Name("account-event-processor")
     }
 }
 

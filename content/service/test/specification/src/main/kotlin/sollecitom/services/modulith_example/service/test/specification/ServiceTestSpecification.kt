@@ -20,7 +20,7 @@ interface ServiceTestSpecification : Generators, MonitoringEndpointsTestSpecific
 
     //    val openTelemetryCollector: LgtmStackContainer
     override val timeout: Duration get() = 30.seconds
-    override val accountEventsTopic get() = "persistent://acme/banking/account-events".let(Topic::parse)
+    override val accountEventsTopic get() = Topic.parse("persistent://acme/banking/account-events")
 
     fun specificationBeforeAll() {
 //        openTelemetryCollector.start()

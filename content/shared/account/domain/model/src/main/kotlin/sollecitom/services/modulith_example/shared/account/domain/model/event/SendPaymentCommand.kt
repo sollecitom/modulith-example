@@ -28,7 +28,7 @@ data class SendPaymentCommand(val sourceAccount: AccountReference, val amount: C
         override val type: Happening.Type get() = Companion.type
 
         companion object {
-            val type = Happening.Type(name = "send-payment-command-received-insufficient-balance-error".let(::Name), version = 1.let(::IntVersion))
+            val type = Happening.Type(name = Name("send-payment-command-received-insufficient-balance-error"), version = IntVersion(1))
         }
     }
 
@@ -39,12 +39,12 @@ data class SendPaymentCommand(val sourceAccount: AccountReference, val amount: C
         override val type: Happening.Type get() = Companion.type
 
         companion object {
-            val type = Happening.Type(name = "account-not-found-error".let(::Name), version = 1.let(::IntVersion))
+            val type = Happening.Type(name = Name("account-not-found-error"), version = IntVersion(1))
         }
     }
 
     companion object {
-        val type = Happening.Type(name = "send-payment-command-received".let(::Name), version = 1.let(::IntVersion))
+        val type = Happening.Type(name = Name("send-payment-command-received"), version = IntVersion(1))
     }
 }
 
