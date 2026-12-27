@@ -10,7 +10,8 @@ Date: 27 December 2026. Status: in progress. This document is the complete brief
 2. Phases 1 to 4 done on swissknife 1.0.86 and pillar 1.0.63, all green, committed locally, not pushed (SSH to GitHub is blocked from the agent session). Swissknife `ce476da`, pillar `89b82f9`, modulith-example `5dad808`, element-service-example `8b6201c`, examples `328137a`.
 3. Running: swissknife 1.0.87, replacing D10 as revised below, fixing the hidden `PulsarClient.shutdown()` extension (Pulsar's own `shutdown()` member wins over it; both services call it through an import alias until then), moving `MeterRegistry.shutdown()` to swissknife and `PulsarClientConfiguration` to a lightweight module, and adding a parallel-safe log-capture test fixture.
 4. Next: publish swissknife 1.0.87; pillar 1.0.64 (restore `Loggable` companions, drop its `MeterRegistry.shutdown()`, adopt the capture fixture); move both services to 1.0.87 / 1.0.64, deleting the D10 `logger` overrides and the Pulsar import aliases; phase 5 sweep, including the workspace `CONTEXT.md`, which still names `CompanyConventions`.
-5. Decided since: D23 and D24 below; code-style rule 25 now states its two exceptions (discoverability receivers, standard inputs at module boundaries).
+5. Agreed, not scheduled: logging goes through swissknife's process-wide `JvmLoggerFactory`, against architecture rule 19 (logging travels as context, no process-wide state). Revised D10 builds on that factory as all existing logging does. Fix it eventually as its own piece of work, outside this refactoring.
+6. Decided since: D23 and D24 below; code-style rule 25 now states its two exceptions (discoverability receivers, standard inputs at module boundaries).
 
 ## Why
 
