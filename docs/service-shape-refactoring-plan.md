@@ -40,6 +40,7 @@ The `Service` class in modulith-example (and its near-twin in element-service-ex
 | D19 | Shutdown grace period is one configured value. The Helm chart passes it through configuration, `ProcessHalter` reads it from the environment. The chart is not currently used; fix it anyway so it cannot drift. Align with the chart's termination grace period. |
 | D20 | No rollback on start failure. In production a failed `start()` exits the process and the shutdown hook stops whatever started; killing is the rollback. `stop()` must be safe on a partially started service. Add rollback only if test pollution from half-started modules is observed. |
 | D21 | The commented-out OpenTelemetry line in both `Service` classes stays. It is a deliberate reminder, not dead code to clean up. |
+| D22 | Health checks and startup readiness derive from one declared driven-adapters set: `private val drivenAdapters = setOf(pulsarClient)` (element: `setOf(sqlClient, pulsarClient)`). Health adapter takes `checks = drivenAdapters.http4kReadinessChecks`; startup calls `drivenAdapters.checkReadiness()`. Two extensions in swissknife readiness domain: `Iterable<ClientAndCheck<*>>.http4kReadinessChecks` and a suspend `checkReadiness()` checking all in parallel, failing on first failure. Set, not list: order does not matter for checks, and list is never used when order does not matter. Shutdown sequencing of clients stays explicit in `Service.stop()`. |
 
 ## Rejected directions
 
@@ -277,7 +278,7 @@ Nothing in element-service-example blocks the plan. It needs the same treatment,
 - `WithStandardLocation` module choice in pillar. No existing module is an obvious home. Follow pillar module conventions; a small dedicated module is acceptable. Keep the `api/api.yaml` path exactly as is; services ship that resource from their contracts modules.
 - Binary and source compatibility are intentionally broken. Maven Local only, exact version pins, all consumers known. Do not add typealiases or deprecated shims to soften it; they would linger.
 - Start failure behaviour is unchanged: first failure aborts startup, already-started modules are not rolled back (D20). Do not add rollback in this refactoring.
-- Proposed, not yet decided: derive health checks and startup readiness from one declared driven-adapters list. Sketch: `private val drivenAdapters = listOf(pulsarClient)` (element: `listOf(sqlClient, pulsarClient)`), health adapter takes `checks = drivenAdapters.http4kReadinessChecks`, startup calls `drivenAdapters.checkReadiness()`. Needs two extensions in swissknife readiness domain: `Iterable<ClientAndCheck<*>>.http4kReadinessChecks` and a suspend `checkReadiness()` checking all in parallel, failing on first failure. Awaiting owner approval.
+- Driven-adapters derivation decided as D22, set not list.
 - Shutdown hang behaviour changes: `nonCancellable` means a hanging `stop()` hangs shutdown instead of being cancelled by a caller timeout. Accepted decision. Note it in the swissknife commit message.
 - Container and process-based tests in both services may be slow or need Docker and Pulsar/Postgres testcontainers. Run what the environment supports and report exactly what ran.
 
