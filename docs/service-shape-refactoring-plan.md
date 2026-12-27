@@ -1,6 +1,16 @@
 # Service shape refactoring plan
 
-Date: 27 December 2026. Status: decided, not started. This document is the complete brief for an agent carrying out the changes. It records what was decided, what was rejected, the current state of every affected repository, the target code, the order of work, and how to verify each step.
+Date: 27 December 2026. Status: in progress. This document is the complete brief for an agent carrying out the changes. It records what was decided, what was rejected, the current state of every affected repository, the target code, the order of work, and how to verify each step.
+
+## Where things stand
+
+27 December 2026, 16:46 GMT.
+
+1. Phase 0 done: all five repos built green unmodified.
+2. Phases 1 to 4 done on swissknife 1.0.86 and pillar 1.0.63, all green, committed locally, not pushed (SSH to GitHub is blocked from the agent session). Swissknife `ce476da`, pillar `89b82f9`, modulith-example `5dad808`, element-service-example `8b6201c`, examples `328137a`.
+3. Running: swissknife 1.0.87, replacing D10 as revised below, fixing the hidden `PulsarClient.shutdown()` extension (Pulsar's own `shutdown()` member wins over it; both services call it through an import alias until then), moving `MeterRegistry.shutdown()` to swissknife and `PulsarClientConfiguration` to a lightweight module, and adding a parallel-safe log-capture test fixture.
+4. Next: publish swissknife 1.0.87; pillar 1.0.64 (restore `Loggable` companions, drop its `MeterRegistry.shutdown()`, adopt the capture fixture); move both services to 1.0.87 / 1.0.64, deleting the D10 `logger` overrides and the Pulsar import aliases; phase 5 sweep, including the workspace `CONTEXT.md`, which still names `CompanyConventions`.
+5. Open with the owner: bookend log lines carrying the instance name and id via `ServiceInfo`; a code-style exception for receivers that exist only to fence discoverability (`ModuleHost`).
 
 ## Why
 
@@ -28,7 +38,7 @@ The `Service` class in modulith-example (and its near-twin in element-service-ex
 | D7 | Replace `stopReportingFailure` / `closeReportingFailure` with `shutdown()` extensions: on `Stoppable`, on `Iterable<ServiceModule>`, on `PulsarClient`, on `MeterRegistry`, on `DatabaseClient` (element service). `shutdown()` logs stopping, stopped, and failed to stop, symmetrically, and never throws except `CancellationException`. Startup still fails fast with plain `start()`. |
 | D8 | `modules.start()` and `modules.shutdown()` collection extensions in swissknife service domain. Start in name order, shutdown in reverse name order. |
 | D9 | Add a `nonCancellable { }` block helper in swissknife. `Service.stop()` is `nonCancellable { ... }` with a flat sequence. No try/finally. |
-| D10 | Logger resolution from the receiver instance, everywhere templated code logs. `LoggableType` gets a default `logger` implementation resolving from `this`, cached by class. Base interfaces where templating happens (`Startable`, `Stoppable`, and peers as needed) extend `LoggableType`. Call sites write plain `logger`. Log lines carry the runtime class name of the component being acted on. |
+| D10 | Revised 27 December 2026. Templated code logs under the logger of the component it acts on, computed from the component, never carried by it. A component's logger is a function of its class: `JvmLoggerFactory.forLoggable(instance)` gives the same name, and with a per-class cache the same logger object, as the class's own `companion object : Loggable()`. A new swissknife module `logger-extensions` holds `val Any.logger: Logger`, consumed with `implementation` scope only by the modules whose shared lifecycle code needs it, so it never reaches consumers' compile classpath. Shared code reads `logger.logShutdown { stop() }` and `module.logger.info { "Started" }`. `Startable` and `Stoppable` stay plain contracts; lifecycle types gain no logger members. Foreign clients log under their interface name, because their runtime classes are shaded or anonymous. Files importing `Any.logger` hold no classes with their own `Loggable` companions. Log capture in tests goes through a parallel-safe fixture, never by overwriting the global logging function. The first version (lifecycle interfaces extending `LoggableType`) shipped in swissknife 1.0.86 and is reverted in 1.0.87; see rejected directions. |
 | D11 | Move the `httpEndpoints` getters to swissknife service/http domain as common extensions (see target code). Delete both private getters from each `Service`. |
 | D12 | Rename `ensureAllDrivenAdaptersAreAvailable` to `ensureDrivenAdaptersAreReady` in both services. Do not rename to `await...`: the readiness check is a single attempt, nothing waits or polls, so `await` would overpromise. |
 | D13 | The service name stays explicit in the companion object. It is operational identity: `ServiceInfo.withModuleName` builds messaging group names from it (`modulith-example-service.deposit-event-endpoint`). Never derive it from the class or package. Logger names are cosmetic and safe to derive; service names are not. |
@@ -54,6 +64,12 @@ Do not reintroduce these. Each was considered and rejected on 27 December 2026.
 - Templating the whole lifecycle: a `NamedService` interface with driven/driving adapter getters and templated start/stop, dissolving modules as lifecycle units. Too much templating for the current number of services. `Service` keeps its own explicit sequence; only the module collection and per-component shutdown are templated.
 - Deriving the service name from the class via the logging name resolver (see D13).
 - `awaitAllDrivenAdapters...` naming without polling semantics (see D12).
+- Lifecycle interfaces extending `LoggableType` (the first D10, shipped in swissknife 1.0.86). It gave every service, module and adapter public `logger`, `logger()` and `logger(name)` members; silently rebound plain `logger` inside classes with `Loggable` companions and inside `apply {}` / `with {}` on lifecycle objects; forced three `logger` overrides on classes delegating two lifecycle interfaces; and made single delegation log under the delegate's name.
+- A `LoggerFactory` context parameter on the lifecycle helpers. It spreads to every caller, cannot have a default, and supplying it by delegation makes each service a public `LoggerFactory` that can reconfigure global logging. Its one real gain, test isolation, is delivered for all logging by the capture fixture instead.
+- `companion object : Loggable(NAME)` with explicit names. Shared code cannot reach a companion from an instance without reflection, and a name string drifts from the class it names.
+- Logging the lifecycle lines inside each `start()` / `stop()`. Twenty-nine copies, silent gaps where one is forgotten, and the failure line and foreign clients would still need the shared path.
+- A public `Any.logger` (or `Stoppable.logger`) extension on consumers' classpath. It reintroduces the API leak and the rebinding for every file that imports it; the `implementation`-scoped module keeps it inside the library.
+- A plain-string `Logger.info(message)` overload. A second, eager way to do what `info { }` does.
 
 ## Current state
 
