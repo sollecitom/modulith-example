@@ -4,14 +4,15 @@ Date: 27 December 2026. Status: in progress. This document is the complete brief
 
 ## Where things stand
 
-27 December 2026, 16:46 GMT.
+27 December 2026, 17:31 GMT.
 
 1. Phase 0 done: all five repos built green unmodified.
 2. Phases 1 to 4 done on swissknife 1.0.86 and pillar 1.0.63, all green, committed locally, not pushed (SSH to GitHub is blocked from the agent session). Swissknife `ce476da`, pillar `89b82f9`, modulith-example `5dad808`, element-service-example `8b6201c`, examples `328137a`.
-3. Running: swissknife 1.0.87, replacing D10 as revised below, fixing the hidden `PulsarClient.shutdown()` extension (Pulsar's own `shutdown()` member wins over it; both services call it through an import alias until then), moving `MeterRegistry.shutdown()` to swissknife and `PulsarClientConfiguration` to a lightweight module, and adding a parallel-safe log-capture test fixture.
-4. Next: publish swissknife 1.0.87; pillar 1.0.64 (restore `Loggable` companions, drop its `MeterRegistry.shutdown()`, adopt the capture fixture); move both services to 1.0.87 / 1.0.64, deleting the D10 `logger` overrides and the Pulsar import aliases; phase 5 sweep, including the workspace `CONTEXT.md`, which still names `CompanyConventions`.
-5. Agreed, not scheduled: logging goes through swissknife's process-wide `JvmLoggerFactory`, against architecture rule 19 (logging travels as context, no process-wide state). Revised D10 builds on that factory as all existing logging does. Fix it eventually as its own piece of work, outside this refactoring.
-6. Decided since: D23 and D24 below; code-style rule 25 now states its two exceptions (discoverability receivers, standard inputs at module boundaries).
+3. Swissknife 1.0.87 published (`f717a3b`): revised D10, client shutdowns on the `ClientAndCheck` pairs (fixing the hidden `PulsarClient.shutdown()` extension), `MeterRegistry.shutdown()` in a new micrometer-utils, `PulsarClientConfiguration` in a new pulsar-domain, client factories taking configuration objects, `ServiceInfo` as an interface (D23), and the log-capture fixture in logger-test-utils.
+4. Running: swissknife 1.0.88, the managed shutdown of D25.
+5. Next: publish swissknife 1.0.88; pillar 1.0.64 (restore `Loggable` companions, drop its `MeterRegistry.shutdown()`, adopt the capture fixture, bookends with `context(service: ServiceInfo)`); move both services to 1.0.88 / 1.0.64 (D23 identity in context, D25 `stopAll`, delete the D10 `logger` overrides and the Pulsar import aliases); phase 5 sweep, including the workspace `CONTEXT.md`, which still names `CompanyConventions`.
+6. Agreed, not scheduled: logging goes through swissknife's process-wide `JvmLoggerFactory`, against architecture rule 19 (logging travels as context, no process-wide state). Revised D10 builds on that factory as all existing logging does. Fix it eventually as its own piece of work, outside this refactoring.
+7. Decided since: D23, D24 and D25 below; code-style rule 25 states its two exceptions (receivers that restrict where an extension is available, inputs an entry point takes because its role could use them); README principle 5 now covers every public entry point.
 
 ## Why
 
@@ -54,6 +55,7 @@ The `Service` class in modulith-example (and its near-twin in element-service-ex
 | D22 | Health checks and startup readiness derive from one declared driven-adapters set: `private val drivenAdapters = setOf(pulsarClient)` (element: `setOf(sqlClient, pulsarClient)`). Health adapter takes `checks = drivenAdapters.http4kReadinessChecks`; startup calls `drivenAdapters.checkReadiness()`. Two extensions in swissknife readiness domain: `Iterable<ClientAndCheck<*>>.http4kReadinessChecks` and a suspend `checkReadiness()` checking all in parallel, failing on first failure. Set, not list: order does not matter for checks, and list is never used when order does not matter. Shutdown sequencing of clients stays explicit in `Service.stop()`. |
 | D23 | A service instance's identity is an ambient context parameter (code-style rule 21, the caller's identity, in scope once). `ServiceInfo` becomes an interface in swissknife with a private data implementation; services declare `ServiceInfo by ServiceInfo.fromEnvironment(environment, serviceName)` in the class header beside `Generators` and `Conventions`. Module factories and pillar's `logServiceStarted()` / `logServiceStopped()` take `context(service: ServiceInfo)`; the explicit `instanceInfo` argument goes. The bookends then carry the service name and instance id (architecture rule 21), replacing the old "instance with ID … is shutting down" line. Decided 27 December 2026. |
 | D24 | Module factories keep taking `environment` even where today's module reads no configuration. An entry point's inputs follow what its role could use, never what today's implementation reads (programming principles README, principle 5, generalised on 27 December 2026; code-style rule 25 links to it). Decided 27 December 2026. |
+| D25 | Managed shutdown, superseding the per-component shape of D7 and the explicit `nonCancellable` of D9. Swissknife core-domain gets `LifecycleManager` (it manages its components' lifecycles) with `stopAll(steps: suspend ShutdownScope.() -> Unit)`: non-cancellable, every step runs, each logged as stopping, stopped or failed under its component's name, and if any failed it throws once at the end with every failure attached, so a resource left open is never silent. `ShutdownScope.stopping(component, namedAfter = component::class) { … }` is the single policy point; `shutdown()` stays the public verb, as extensions with `context(shutdown: ShutdownScope)` on `Stoppable`, `Iterable<ServiceModule>`, the client pairs, `DatabaseClient` and `MeterRegistry`, so they compile only inside `stopAll { }`. No `Logger` in the API: the manager names lines from the component's class, or from `namedAfter` for third-party types whose runtime class is shaded or anonymous. Services declare `LifecycleManager by LifecycleManager.standard` and write `override suspend fun stop() = stopAll { … }`. Future policy (a time bound per step within the configured grace period, for the hanging-stop risk) goes in the manager. Decided 27 December 2026. |
 
 ## Rejected directions
 
@@ -73,6 +75,10 @@ Do not reintroduce these. Each was considered and rejected on 27 December 2026.
 - Logging the lifecycle lines inside each `start()` / `stop()`. Twenty-nine copies, silent gaps where one is forgotten, and the failure line and foreign clients would still need the shared path.
 - A public `Any.logger` (or `Stoppable.logger`) extension on consumers' classpath. It reintroduces the API leak and the rebinding for every file that imports it; the `implementation`-scoped module keeps it inside the library.
 - A plain-string `Logger.info(message)` overload. A second, eager way to do what `info { }` does.
+- `tryStop()` as the public verb. `shutdown()` reads better and stays.
+- A public `Logger` extension as the shutdown policy (`logShutdown`, shipped in 1.0.86 and 1.0.87). It named the side effect, not the purpose, and put the logger in the API; D25's `ShutdownScope.stopping` replaces it.
+- Swallowing failures during shutdown without reporting them at the end. A resource left open in a JVM that keeps running would only leave an error line; D25 throws once at the end instead.
+- A `ShutdownScope` passed as a receiver with `shutdown(component)` call sites. It reads well in the library, but the owner kept the `component.shutdown()` call sites with a context parameter.
 
 ## Current state
 
