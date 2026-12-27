@@ -4,15 +4,17 @@ Date: 27 December 2026. Status: in progress. This document is the complete brief
 
 ## Where things stand
 
-27 December 2026, 17:31 GMT.
+27 December 2026, 19:28 GMT.
 
 1. Phase 0 done: all five repos built green unmodified.
 2. Phases 1 to 4 done on swissknife 1.0.86 and pillar 1.0.63, all green, committed locally, not pushed (SSH to GitHub is blocked from the agent session). Swissknife `ce476da`, pillar `89b82f9`, modulith-example `5dad808`, element-service-example `8b6201c`, examples `328137a`.
 3. Swissknife 1.0.87 published (`f717a3b`): revised D10, client shutdowns on the `ClientAndCheck` pairs (fixing the hidden `PulsarClient.shutdown()` extension), `MeterRegistry.shutdown()` in a new micrometer-utils, `PulsarClientConfiguration` in a new pulsar-domain, client factories taking configuration objects, `ServiceInfo` as an interface (D23), and the log-capture fixture in logger-test-utils.
-4. Swissknife 1.0.88 published (`078f159`): the managed shutdown of D25. Running: pillar 1.0.64 on 1.0.88; swissknife 1.0.89 (`WebService` companion, D5 reversed).
-5. Next: publish swissknife 1.0.89; pillar 1.0.64 (restore `Loggable` companions, drop its `MeterRegistry.shutdown()`, adopt the capture fixture, bookends with `context(service: ServiceInfo)`); move both services to 1.0.89 / 1.0.64 (D23 identity in context, D25 `stopAll`, D26 private `Service` behind a `WebService` factory, element reading as well as modulith-example, delete the D10 `logger` overrides and the Pulsar import aliases); phase 5 sweep, including the workspace `CONTEXT.md`, which still names `CompanyConventions`.
-6. Agreed, not scheduled: logging goes through swissknife's process-wide `JvmLoggerFactory`, against architecture rule 19 (logging travels as context, no process-wide state). Revised D10 builds on that factory as all existing logging does. Fix it eventually as its own piece of work, outside this refactoring.
-7. Decided since: D23, D24 and D25 below; code-style rule 25 states its two exceptions (receivers that restrict where an extension is available, inputs an entry point takes because its role could use them); README principle 5 now covers every public entry point.
+4. Swissknife 1.0.88 (`078f159`, managed shutdown, D25), 1.0.89 (`8471c7e`: `WebService` companion, D5 reversed, `ServiceInfo.description`, capture re-hook) and 1.0.90 (`2b0f784`: `logging-standard-test-configuration` carried by `test-utils`, shaded Pulsar log defaults, no swissknife test writes process-wide state) published. Pillar 1.0.64 published (`4f14d33`): companions restored, bookends with identity, test pod stops every container then reports.
+5. Services done on swissknife 1.0.90 / pillar 1.0.64, green with `just build`, committed locally: modulith-example `a37e782`, element-service-example `09b38b5`. Both `Service.kt` files differ only in name, the Postgres client and their modules. Waiting on the owner's review.
+6. Next: phase 5 sweep across all five repos (examples moves to the new versions; workspace `CONTEXT.md` still names `CompanyConventions`; swissknife `CONTEXT.md` still tells consumers to add the test logging module themselves); then push every repo's tested commit (blocked from this session: SSH to GitHub); then the Gradle configuration speed plan.
+7. Backlog: openapi-parser sets a system property in production code; more shaded Pulsar packages could get level defaults; the `securityScan` Gradle convention could set `LOGGING_LEVEL_DEFAULT=WARN` in one place; pillar's correlation-logging test utils could take `haveContextForkedFrom` for log entries, removing a local copy in each service; modulith-example carries unused Postgres modules and dependencies; element's packages and README say "example" where its service is `element-example-service`.
+8. Agreed, not scheduled: logging goes through swissknife's process-wide `JvmLoggerFactory`, against architecture rule 19 (logging travels as context, no process-wide state). Revised D10 builds on that factory as all existing logging does. Fix it eventually as its own piece of work, outside this refactoring.
+9. Decided since: D23 to D26 below, and D5 reversed; code-style rule 25 states its two exceptions (receivers that restrict where an extension is available, inputs an entry point takes because its role could use them); README principle 5 now covers every public entry point.
 
 ## Why
 
