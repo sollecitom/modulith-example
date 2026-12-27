@@ -73,13 +73,15 @@ private class Service(private val environment: Environment, generators: Generato
         logServiceStarted()
     }
 
-    override suspend fun stop() = stopAll {
+    override suspend fun stop() {
 
-        mainHttpDrivingAdapter.shutdown()
-        modules.shutdown()
-        healthHttpDrivingAdapter.shutdown()
-        pulsarClient.shutdown()
-        meterRegistry.shutdown()
+        stopAll {
+            mainHttpDrivingAdapter.shutdown()
+            modules.shutdown()
+            healthHttpDrivingAdapter.shutdown()
+            pulsarClient.shutdown()
+            meterRegistry.shutdown()
+        }
         logServiceStopped()
     }
 

@@ -10,6 +10,4 @@ dependencies {
 
     testImplementation(projects.sharedAccountDomainTestUtils)
     testImplementation(libs.swissknife.core.test.utils)
-
-    testRuntimeOnly(projects.sharedTestLogging)
 }

@@ -33,6 +33,4 @@ dependencies {
     testImplementation(libs.swissknife.resource.utils)
     testImplementation(libs.swissknife.openapi.validation.http4k.test.utils)
     testImplementation(libs.swissknife.pagination.test.utils)
-
-    testRuntimeOnly(projects.sharedTestLogging)
 }

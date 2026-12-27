@@ -15,7 +15,6 @@ import org.http4k.core.Method
 import org.http4k.core.Request
 import org.http4k.core.Status
 import org.junit.jupiter.api.Test
-import sollecitom.libs.pillar.correlation.logging.test.utils.haveContextForkedFrom
 import sollecitom.libs.pillar.web.api.test.utils.ErrorsEndpointHttpTestSpecification
 import sollecitom.libs.pillar.web.api.utils.api.EndpointHttpDrivingAdapter
 import sollecitom.libs.pillar.web.api.utils.api.create
@@ -29,8 +28,8 @@ import sollecitom.libs.swissknife.correlation.core.domain.toggles.withToggle
 import sollecitom.libs.swissknife.correlation.core.test.utils.context.authenticated
 import sollecitom.libs.swissknife.correlation.core.test.utils.context.unauthenticated
 import sollecitom.libs.swissknife.http4k.utils.body
+import sollecitom.libs.swissknife.logger.test.utils.withCapturedLogs
 import sollecitom.libs.swissknife.test.utils.execution.utils.test
-import sollecitom.libs.swissknife.test.utils.standard.output.withCapturedStandardOutput
 import sollecitom.libs.swissknife.web.api.test.utils.CommandEndpointHttpTestSpecification
 import sollecitom.libs.swissknife.web.api.utils.api.HttpApiDefinition
 import sollecitom.libs.swissknife.web.api.utils.api.HttpDrivingAdapter
@@ -48,6 +47,7 @@ import sollecitom.services.modulith_example.modules.payment_command_endpoint.dom
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.domain.model.PaymentProcessingResult.Rejected.NonexistentAccount
 import sollecitom.services.modulith_example.shared.account.domain.model.event.SendPaymentCommand
 import sollecitom.services.modulith_example.shared.account.domain.test.utils.create
+import sollecitom.services.modulith_example.shared.correlation.logging.test.utils.haveContextForkedFrom
 
 interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpecification, CommandEndpointHttpTestSpecification {
 
@@ -75,7 +75,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
         val request = Request(Method.POST, path(path)).body(json).withInvocationContext(invocationContext)
         request.ensureCompliantWithOpenApi()
 
-        val (response, logs) = withCapturedStandardOutput { api(request) }
+        val (response, logs) = withCapturedLogs(loggerName = SendPaymentCommandEndpoint::class.java.name) { api(request) }
 
         assertThat(response).compliesWithOpenApiForRequest(request)
         assertThat(response.status).isEqualTo(Status.OK)
@@ -110,7 +110,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
         val request = Request(Method.POST, path(path)).body(json).withInvocationContext(invocationContext)
         request.ensureCompliantWithOpenApi()
 
-        val (response, logs) = withCapturedStandardOutput { api(request) }
+        val (response, logs) = withCapturedLogs(loggerName = SendPaymentCommandEndpoint::class.java.name) { api(request) }
 
         assertThat(response).compliesWithOpenApiForRequest(request)
         assertThat(response.status).isEqualTo(Status.OK)
@@ -137,7 +137,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
         val request = Request(Method.POST, path(path)).body(json).withInvocationContext(invocationContext)
         request.ensureCompliantWithOpenApi()
 
-        val (response, logs) = withCapturedStandardOutput { api(request) }
+        val (response, logs) = withCapturedLogs(loggerName = SendPaymentCommandEndpoint::class.java.name) { api(request) }
 
         assertThat(response).compliesWithOpenApiForRequest(request)
         assertThat(response.status).isEqualTo(Status.OK)

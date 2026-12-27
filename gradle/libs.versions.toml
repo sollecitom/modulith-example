@@ -1,11 +1,10 @@
 [versions]
 kotlinx-coroutines = "1.11.0"
-junit = "6.1.3"
 # libraries
 kotlin = "2.5.0"
 http4k = "6.61.0.0"
 sollecitom-gradle-plugins = "1.0.60"
-sollecitom-swissknife = "1.0.89"
+sollecitom-swissknife = "1.0.90"
 sollecitom-pillar = "1.0.64"
 sollecitom-acme-schema-catalogue = "1.0.21"
 # plugins
@@ -13,7 +12,6 @@ palantir-git-plugin = "5.2.0"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
 swissknife-correlation-logging-utils = { module = "sollecitom.swissknife:correlation-logging-utils", version.ref = "sollecitom-swissknife" }
 swissknife-http4k-utils = { module = "sollecitom.swissknife:http4k-utils", version.ref = "sollecitom-swissknife" }
 swissknife-web-api-domain = { module = "sollecitom.swissknife:web-api-domain", version.ref = "sollecitom-swissknife" }
@@ -52,6 +50,7 @@ swissknife-core-domain = { module = "sollecitom.swissknife:core-domain", version
 swissknife-correlation-core-domain = { module = "sollecitom.swissknife:correlation-core-domain", version.ref = "sollecitom-swissknife" }
 swissknife-service-domain = { module = "sollecitom.swissknife:service-domain", version.ref = "sollecitom-swissknife" }
 swissknife-logger-core = { module = "sollecitom.swissknife:logger-core", version.ref = "sollecitom-swissknife" }
+swissknife-logger-test-utils = { module = "sollecitom.swissknife:logger-test-utils", version.ref = "sollecitom-swissknife" }
 swissknife-kotlin-extensions = { module = "sollecitom.swissknife:kotlin-extensions", version.ref = "sollecitom-swissknife" }
 swissknife-web-service-domain = { module = "sollecitom.swissknife:web-service-domain", version.ref = "sollecitom-swissknife" }
 swissknife-messaging-domain = { module = "sollecitom.swissknife:messaging-domain", version.ref = "sollecitom-swissknife" }

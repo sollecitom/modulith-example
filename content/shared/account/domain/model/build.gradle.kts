@@ -12,6 +12,4 @@ dependencies {
 
     testImplementation(libs.swissknife.test.utils)
     testImplementation(libs.swissknife.core.test.utils)
-
-    testRuntimeOnly(projects.sharedTestLogging)
 }

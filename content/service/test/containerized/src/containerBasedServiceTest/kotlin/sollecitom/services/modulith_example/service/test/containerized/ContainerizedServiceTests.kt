@@ -7,8 +7,8 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import org.testcontainers.containers.Network
 import org.testcontainers.pulsar.PulsarContainer
-import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.pillar.acme.conventions.Conventions
+import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.pillar.web.api.test.utils.local.pod.testContainers
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking

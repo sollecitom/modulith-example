@@ -10,7 +10,6 @@ import org.http4k.core.Method
 import org.http4k.core.Request
 import org.http4k.core.Status
 import org.junit.jupiter.api.Test
-import sollecitom.libs.pillar.correlation.logging.test.utils.haveContextForkedFrom
 import sollecitom.libs.pillar.web.api.test.utils.ErrorsEndpointHttpTestSpecification
 import sollecitom.libs.pillar.web.api.utils.api.EndpointHttpDrivingAdapter
 import sollecitom.libs.pillar.web.api.utils.api.create
@@ -25,7 +24,7 @@ import sollecitom.libs.swissknife.correlation.core.test.utils.context.authentica
 import sollecitom.libs.swissknife.correlation.core.test.utils.context.unauthenticated
 import sollecitom.libs.swissknife.ddd.test.utils.asEvent
 import sollecitom.libs.swissknife.http4k.utils.body
-import sollecitom.libs.swissknife.test.utils.standard.output.withCapturedStandardOutput
+import sollecitom.libs.swissknife.logger.test.utils.withCapturedLogs
 import sollecitom.libs.swissknife.web.api.test.utils.EventEndpointHttpTestSpecification
 import sollecitom.libs.swissknife.web.api.utils.api.HttpApiDefinition
 import sollecitom.libs.swissknife.web.api.utils.api.HttpDrivingAdapter
@@ -38,6 +37,7 @@ import sollecitom.services.modulith_example.modules.deposit_event_endpoint.appli
 import sollecitom.services.modulith_example.shared.account.domain.model.event.Deposit
 import sollecitom.services.modulith_example.shared.account.domain.model.event.DepositEvent
 import sollecitom.services.modulith_example.shared.account.domain.test.utils.create
+import sollecitom.services.modulith_example.shared.correlation.logging.test.utils.haveContextForkedFrom
 
 interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpecification, EventEndpointHttpTestSpecification {
 
@@ -63,7 +63,7 @@ interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpec
         val request = Request(Method.POST, path(path)).body(json).withInvocationContext(invocationContext)
         request.ensureCompliantWithOpenApi()
 
-        val (response, logs) = withCapturedStandardOutput { api(request) }
+        val (response, logs) = withCapturedLogs(loggerName = DepositEventEndpoint::class.java.name) { api(request) }
 
         assertThat(response).compliesWithOpenApiForRequest(request)
         assertThat(response.status).isEqualTo(Status.OK)
@@ -89,7 +89,7 @@ interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpec
         val request = Request(Method.POST, path(path)).body(json).withInvocationContext(invocationContext)
         request.ensureCompliantWithOpenApi()
 
-        val (response, logs) = withCapturedStandardOutput { api(request) }
+        val (response, logs) = withCapturedLogs(loggerName = DepositEventEndpoint::class.java.name) { api(request) }
 
         assertThat(response).compliesWithOpenApiForRequest(request)
         assertThat(response.status).isEqualTo(Status.OK)

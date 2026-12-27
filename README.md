@@ -12,9 +12,9 @@ The service is assembled in `content/service/starter`. Its callers, the starter 
 - It declares its modules as a set. Each module's factory extends `ModuleHost`, so it's offered only where a service declares its modules, and takes the environment, as any module may read its configuration from there.
 - It declares its driven adapters as a set, from which both the health checks and the readiness check at start-up derive.
 - `start()` fails fast: it checks the driven adapters are ready, then starts the modules and the HTTP driving adapters.
-- `stop()` is one `stopAll { … }`, each component's `shutdown()` one step in it. Every step runs even when an earlier one fails, each is logged under its component's name, and the failures are thrown together at the end, so a component left running never goes unnoticed.
+- `stop()` is one `stopAll { … }`, each component's `shutdown()` one step in it. Every step runs even when an earlier one fails, each is logged under its component's name, and the failures are thrown together at the end, so a component left running never goes unnoticed. The service logs that it stopped only after `stopAll` returns, so a failed shutdown never reads as a clean one.
 
-Tests never configure logging themselves, because tests run in parallel and the logging configuration is process-wide. Each test JVM configures it once, before any test runs, through the JUnit Platform session listener in `content/shared/test/logging`, which every module with tests takes as a test runtime dependency. The standard logging environment variables still override its levels and format.
+Tests never change process-wide state, such as the logging configuration or the standard output, because tests run in parallel. Each test JVM configures logging once, before any test runs, through swissknife's `logging-standard-test-configuration`, which every test source set gets at runtime from swissknife's `test-utils` or `security-scan`. The standard logging environment variables still override its levels and format. A test checking what was logged captures its logger's entries with `withCapturedLogs`.
 
 ## Scenario
 

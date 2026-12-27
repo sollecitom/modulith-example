@@ -7,8 +7,8 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
-import sollecitom.libs.pillar.acme.conventions.AcmeConventions
 import sollecitom.libs.pillar.acme.conventions.Conventions
+import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.swissknife.core.domain.identity.factory.invoke
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
@@ -23,7 +23,7 @@ import sollecitom.services.modulith_example.service.test.specification.ServiceTe
 import kotlin.time.Duration.Companion.seconds
 
 @TestInstance(PER_CLASS)
-class InProcessServiceTests : ServiceTestSpecification, Generators by Generators.testProvider, Conventions by AcmeConventions {
+class InProcessServiceTests : ServiceTestSpecification, Generators by Generators.testProvider, Conventions by ExampleConventions {
 
 
     //    override val openTelemetryCollector = GrafanaOpenTelemetryStack.newContainer()
