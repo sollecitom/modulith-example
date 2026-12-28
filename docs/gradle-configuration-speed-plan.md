@@ -1,14 +1,21 @@
 # Gradle configuration speed plan
 
-## Where things stand, 28 December 2026, 03:26 GMT
+## Where things stand, 28 December 2026, 04:22 GMT
 
-Status: steps 1 and 2 done in swissknife, pillar, modulith-example, element-service-example and examples; step 3
-evaluated and rejected. backend-skeleton does not exist. All commits are local, not pushed. Nothing is running.
+Status: steps 1 and 2 done in all nine repositories; step 3 evaluated and rejected. backend-skeleton does not exist.
+The follow-ups (open items 1 to 3, decisions 10 and 11, corrected decisions 3 and 7) are committed on branch
+`gradle-speed-followups` in every repository, cut from local main, not merged and not pushed. gradle-plugins 1.0.61
+is still unbuilt; it now also carries the Jib convention change. Nothing is running.
+
+Verified on the branch heads, against a scratch Maven repository: every repository's `./gradlew build` with zero
+configuration-cache problems; `writePublicationState` and `publishToMavenLocal` in gradle-plugins,
+acme-schema-catalogue, swissknife, pillar and lattice; `verify-service-images.sh` in modulith-example and
+element-service-example; a scratch modulith-example on gradle-plugins 1.0.61 (decisions 7 and 11).
 
 | Step | Status |
 |---|---|
-| 1. Daemon on locally | Done in the five repositories; `--no-daemon` belongs nowhere (no build runs once) |
-| 2. Configuration-cache problems fail | Done: zero problems in the five, `problems=fail` set; exceptions below |
+| 1. Daemon on locally | Done in the nine repositories; `--no-daemon` belongs nowhere (no build runs once) |
+| 2. Configuration-cache problems fail | Done: zero problems in the nine, `problems=fail` set or Gradle's default; exceptions below |
 | 3. Isolated Projects | Rejected, reasons below |
 
 ### Timings
@@ -43,18 +50,26 @@ without the settling build; its ratios agree within noise.
    Agents and `just build` (which rewrites the catalog, then builds) edit and build within milliseconds. Watching
    off showed no measurable cost (swissknife, 5 interleaved rounds: median 2.74s off, 2.76s on). With the daemon
    off, watching never applied, so this keeps the old soundness; it also matches the rule that a gate reads its
-   inputs fresh.
-3. **Kotlin settings unchanged.** `kotlin.compiler.execution.strategy=in-process` suits a warm daemon: the compiler
-   stays JIT-warm inside one JVM instead of a second one. The `-Dkotlin.daemon.jvm.options=…` part of
-   `org.gradle.jvmargs` has no effect under that strategy, since no Kotlin daemon starts. It is left in place:
-   removing it changes the JVM arguments, and repositories with different JVM arguments stop sharing a daemon, so
-   it should go from every repository in one batch (open item 3).
-4. **`org.gradle.configuration-cache.problems=fail`** in all five. Every entry point that runs with the cache stores
-   with zero problems: `build`, `writePublicationState`, `publishToMavenLocal` (run for real into a scratch Maven
-   repository), `updateSummary` and `wrapper`. Exceptions, none of which fail under `fail`:
+   inputs fresh. gradle-plugins' build-logic tests pass `--no-watch-fs` to their TestKit builds for the same reason:
+   three `ArchitectureTests` failed in one run with “Reusing configuration cache” right after editing the build
+   script they then ran.
+3. **Kotlin compiles in-process everywhere, gradle-plugins' buildSrc included; no Kotlin daemon options.**
+   `kotlin.compiler.execution.strategy=in-process` suits a warm daemon: the compiler stays JIT-warm inside one JVM
+   instead of a second one. buildSrc is a build of its own and did not inherit the setting: gradle-plugins' buildSrc
+   `compileKotlin` started a Kotlin daemon sized by `-Dkotlin.daemon.jvm.options` (`-Xmx3g`, idle shutdown after 2
+   hours). buildSrc now sets the strategy in its own `gradle.properties`, no build starts a Kotlin daemon, and
+   `-Dkotlin.daemon.jvm.options` went from every repository. An earlier version of this decision said removing it
+   would stop repositories sharing a daemon; it doesn't. A `-D` in `org.gradle.jvmargs` is applied per build, not
+   when choosing a daemon: a gradle-plugins build without it ran in a daemon started with it.
+4. **`org.gradle.configuration-cache.problems=fail`** in all nine (lattice by Gradle's default). Every entry point
+   that runs with the cache stores with zero problems: `build`, `writePublicationState`, `publishToMavenLocal` (run
+   for real into a scratch Maven repository), `updateSummary` and `wrapper` in the first five; `build`, and the
+   publication tasks where the repository publishes, in gradle-plugins, acme-schema-catalogue, lattice and tools.
+   Exceptions, none of which fail under `fail`:
    1. `versionCatalogUpdate`: the plugin declares its task incompatible, so Gradle skips the cache for that build.
-   2. `jibDockerBuild`: declared incompatible in `JibDockerBuildConvention` (Jib's task holds `Project` state);
-      `verify-service-images.sh` runs without the cache.
+   2. Every Jib task (`jib`, `jibBuildTar`, `jibDockerBuild` and the Skaffold helpers): Jib's tasks hold `Project`,
+      so `JibDockerBuildConvention` declares each one incompatible (decision 11). `verify-service-images.sh` runs
+      without the cache.
    3. License audit and SBOM: our own `scripts/cyclonedx-init.gradle` uses closures over `Project`, so those scripts
       run without the cache. They run only in the maintenance pass; rewriting them as cacheable tasks is not worth
       it today.
@@ -67,10 +82,21 @@ without the settling build; its ratios agree within noise.
    publication tasks were incompatible; a real publish into a scratch Maven repository stored with zero problems in
    swissknife, pillar, acme-schema-catalogue and lattice, and gradle-plugins already opted in. The opt-in flag went
    with it.
-7. **`verify-service-images.sh` gives Jib the absolute path of `docker`.** Jib runs `docker` inside the daemon, and
-   the JDK resolves a bare program name against the PATH the daemon started with. A daemon started by an app
-   launched outside a shell (`PATH=/usr/bin:/bin:/usr/sbin:/sbin`) and then reused from a terminal failed with
-   `Cannot run program "docker"`. Gradle's own exec API searches the build's PATH, so `git` was unaffected.
+7. **The Jib convention gives `jibDockerBuild` the absolute path of `docker`** (gradle-plugins 1.0.61). A daemon
+   started outside a shell (`PATH=/usr/bin:/bin:/usr/sbin:/sbin`) and reused from a terminal failed with `Cannot run
+   program "docker"`. The JDK searches the PATH the JVM started with whenever the caller passes its own
+   environment, as Jib does. Gradle's exec API does too: a probe daemon started with that PATH, given a build from
+   a shell whose PATH added a directory holding a test program, saw the shell's PATH in `System.getenv`, yet
+   `ExecOperations.exec` and `providers.exec` failed with “Could not start”, while a `ProcessBuilder` that left the
+   environment alone found the program. `git` works only because `/usr/bin/git` is on every PATH. (An earlier
+   version of this decision said Gradle's exec API searches the build's PATH; `git` working never showed that.)
+   The convention reads the build's PATH through a provider when `jibDockerBuild` is configured, which happens only
+   in builds that run or list it, and checks its directories for `docker`, without running anything, unless
+   `jib.dockerClient.executable` is set. Listing tasks with the cache on records PATH as an input of that entry.
+   In such a reused daemon, `jibDockerBuild` failed on 1.0.60 and built the image on 1.0.61.
+   `verify-service-images.sh` keeps passing the path itself until both service repositories use 1.0.61: the
+   long-lived daemon this machine's builds were using (8 hours up, over 140 builds) started with a PATH without
+   `docker`, and the script without its flag failed in it on 1.0.60.
 8. **Isolated Projects rejected.** In swissknife it stops at the first violation: `TestTaskConventions` reads the
    root project's name and build directory from each project. The full list of cross-project access is
    `TestTaskConventions`, `PublicationStateRegistration` (scans every subproject for `maven-publish`, so it needs
@@ -84,17 +110,38 @@ without the settling build; its ratios agree within noise.
    the catalog script, which would have moved pillar, modulith-example, element-service-example and examples from
    swissknife 1.0.92 to 1.0.96, an adoption change outside this plan. The service repositories were also verified
    with `verify-service-images.sh`.
+10. **Idle daemons exit after 30 minutes (`org.gradle.daemon.idletimeout=1800000`)**, in every repository, instead
+    of Gradle's 3 hours. A daemon may grow to a 4 GB heap plus 1 GB of metaspace, with the Kotlin compiler inside
+    it; one showed 2.9 GB resident. A busy daemon serves one build, so every concurrent build (agents in parallel,
+    the owner's `just build-workspace` beside them) starts another, which then stayed for up to 3 hours. On 28
+    December the 36 GB machine had 10.9 of its 12 GB of swap in use, and idle daemons showed 14 to 33 MB resident:
+    their memory had been paged out, not freed. Builds in a working session come seconds to minutes apart, well
+    inside 30 minutes; a longer gap costs one daemon start, about 20 seconds on the next build (swissknife, 24.6s
+    against 4.99s warm). Shorter would make agents waiting on a review pay that start often; longer keeps idle
+    gigabytes, and daemons from finished agent sessions (open item 5), around for longer.
+11. **Jib's tasks are matched by the Jib plugin's package, not by name or type.** Jib's tasks share no type: `jib`,
+    `jibBuildTar` and `jibDockerBuild` implement `JibTask`, the Skaffold helpers don't, and all of them hold
+    `Project`. Matching the package covers every task type Jib registers, including ones a later version adds.
 
 ### Open items
 
-1. gradle-plugins, acme-schema-catalogue, lattice and tools still have `org.gradle.daemon=false`. The same change
-   applies; their publish paths already passed with the cache. Left out because this plan named the other five,
-   and gradle-plugins 1.0.61 is not yet built.
-2. Resolve `docker` from the build's PATH in `JibDockerBuildConvention` (gradle-plugins 1.0.62), so a hand-run or
-   IDE-run `jibDockerBuild` also works in a reused daemon. Then drop the flag from `verify-service-images.sh`.
-3. Remove `-Dkotlin.daemon.jvm.options=…` from `org.gradle.jvmargs` in every repository in one batch.
-4. examples' `just publish-libraries` fails on main: no module there publishes, so `publishToMavenLocal` does not
-   exist. Delete the recipe or give it a module.
+1. Done: gradle-plugins, acme-schema-catalogue, lattice and tools run the daemon, with watching off and
+   `problems=fail`, and store with zero problems (decision 4). No exception to document.
+2. Done in gradle-plugins 1.0.61 rather than 1.0.62, as 1.0.61 is still unbuilt (decision 7). Left: drop the
+   `-Djib.dockerClient.executable` flag from `verify-service-images.sh` once modulith-example and
+   element-service-example use gradle-plugins 1.0.61, which their next `just build` after gradle-plugins publishes
+   adopts.
+3. Done, and buildSrc compiles in-process too (decision 3).
+4. examples' and tools' `just publish-libraries` fail on main: no module there publishes, so `publishToMavenLocal`
+   does not exist. Delete the recipes or give them a module.
+5. A daemon serves every later compatible build, whoever starts it, so daemons cross agents' sandboxes both ways.
+   An agent's build ran in a long-lived daemon started outside any sandbox (8 hours up, over 140 builds) and opened
+   a direct network connection, which the agent's own sandbox refuses. A daemon started inside the sandbox reaches
+   the network only through the sandbox's proxy, which Java ignores (Jib's registry pull failed with
+   `SocketException: Operation not permitted`), so an owner's build that reuses it cannot download dependencies or
+   pull images. Decision 10 shortens how long such a daemon waits to be reused; keeping agents' daemons apart from
+   the owner's needs a difference in the agents' environment that Gradle checks when choosing a daemon, such as
+   their own Gradle user home or JVM option.
 
 ## Plan as written
 
