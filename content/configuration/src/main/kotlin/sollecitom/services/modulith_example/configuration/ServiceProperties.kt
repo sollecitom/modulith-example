@@ -10,6 +10,7 @@ object ServiceProperties {
 
     val instanceNodeName get() = EnvironmentKey.instanceNodeName
     val instanceGroupName get() = EnvironmentKey.instanceGroupName
+
     val pulsar = PulsarClientConfiguration(root = "pulsar")
 
     val openTelemetryEndpointUrl = EnvironmentKey.javaURI().required("opentelemetry.endpoint.url")
