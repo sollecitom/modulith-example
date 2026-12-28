@@ -50,9 +50,8 @@ configure<JibDockerBuildConvention.Extension> {
     dockerBaseImage = dockerBaseImageParam
     reproducibleBuild = true
     volumes = listOf(tmpVolume)
-    gitVersion.gitHashFull?.let {
-        tags = listOf(it)
-    }
+    // Lazy, so git runs only when an image is built, never while configuring: its output would key the configuration cache.
+    tags = provider { listOfNotNull(gitVersion.gitHashFull) }
     jvmFlags = listOf(
         // Capture heap dump + JVM fatal-error log to the writable /tmp volume, then exit so the orchestrator restarts cleanly.
         "-XX:+HeapDumpOnOutOfMemoryError",
