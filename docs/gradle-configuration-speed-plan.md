@@ -1,21 +1,23 @@
 # Gradle configuration speed plan
 
-## Where things stand, 28 December 2026, 04:22 GMT
+## Where things stand, 28 December 2026, 04:46 GMT
 
 Status: steps 1 and 2 done in all nine repositories; step 3 evaluated and rejected. backend-skeleton does not exist.
-The follow-ups (open items 1 to 3, decisions 10 and 11, corrected decisions 3 and 7) are committed on branch
-`gradle-speed-followups` in every repository, cut from local main, not merged and not pushed. gradle-plugins 1.0.61
-is still unbuilt; it now also carries the Jib convention change. Nothing is running.
+The follow-ups (open items 1 to 3, decisions 10 to 13, corrected decisions 3 and 7) and one review round are
+committed on branch `gradle-speed-followups` in every repository, cut from local main, not merged and not pushed.
+gradle-plugins is not yet published; the version that carries the Jib convention change (commit `38c44ef`) is the
+one `PublicationHashGate` picks when it publishes. Nothing is running.
 
 Verified on the branch heads, against a scratch Maven repository: every repository's `./gradlew build` with zero
 configuration-cache problems; `writePublicationState` and `publishToMavenLocal` in gradle-plugins,
 acme-schema-catalogue, swissknife, pillar and lattice; `verify-service-images.sh` in modulith-example and
-element-service-example; a scratch modulith-example on gradle-plugins 1.0.61 (decisions 7 and 11).
+element-service-example; a scratch modulith-example on a scratch publish of gradle-plugins with `38c44ef` (decisions 7
+and 11). The review round's builds (gradle-plugins and lattice) ran with `--no-daemon` (decision 12).
 
 | Step | Status |
 |---|---|
 | 1. Daemon on locally | Done in the nine repositories; `--no-daemon` belongs nowhere (no build runs once) |
-| 2. Configuration-cache problems fail | Done: zero problems in the nine, `problems=fail` set or Gradle's default; exceptions below |
+| 2. Configuration-cache problems fail | Done: zero problems in the nine, `problems=fail` set; exceptions below |
 | 3. Isolated Projects | Rejected, reasons below |
 
 ### Timings
@@ -61,7 +63,7 @@ without the settling build; its ratios agree within noise.
    `-Dkotlin.daemon.jvm.options` went from every repository. An earlier version of this decision said removing it
    would stop repositories sharing a daemon; it doesn't. A `-D` in `org.gradle.jvmargs` is applied per build, not
    when choosing a daemon: a gradle-plugins build without it ran in a daemon started with it.
-4. **`org.gradle.configuration-cache.problems=fail`** in all nine (lattice by Gradle's default). Every entry point
+4. **`org.gradle.configuration-cache.problems=fail`** in all nine. Every entry point
    that runs with the cache stores with zero problems: `build`, `writePublicationState`, `publishToMavenLocal` (run
    for real into a scratch Maven repository), `updateSummary` and `wrapper` in the first five; `build`, and the
    publication tasks where the repository publishes, in gradle-plugins, acme-schema-catalogue, lattice and tools.
@@ -82,7 +84,7 @@ without the settling build; its ratios agree within noise.
    publication tasks were incompatible; a real publish into a scratch Maven repository stored with zero problems in
    swissknife, pillar, acme-schema-catalogue and lattice, and gradle-plugins already opted in. The opt-in flag went
    with it.
-7. **The Jib convention gives `jibDockerBuild` the absolute path of `docker`** (gradle-plugins 1.0.61). A daemon
+7. **The Jib convention gives `jibDockerBuild` the absolute path of `docker`** (gradle-plugins `38c44ef`). A daemon
    started outside a shell (`PATH=/usr/bin:/bin:/usr/sbin:/sbin`) and reused from a terminal failed with `Cannot run
    program "docker"`. The JDK searches the PATH the JVM started with whenever the caller passes its own
    environment, as Jib does. Gradle's exec API does too: a probe daemon started with that PATH, given a build from
@@ -93,8 +95,9 @@ without the settling build; its ratios agree within noise.
    The convention reads the build's PATH through a provider when `jibDockerBuild` is configured, which happens only
    in builds that run or list it, and checks its directories for `docker`, without running anything, unless
    `jib.dockerClient.executable` is set. Listing tasks with the cache on records PATH as an input of that entry.
-   In such a reused daemon, `jibDockerBuild` failed on 1.0.60 and built the image on 1.0.61.
-   `verify-service-images.sh` keeps passing the path itself until both service repositories use 1.0.61: the
+   In such a reused daemon, `jibDockerBuild` failed on 1.0.60 and built the image with `38c44ef`.
+   `verify-service-images.sh` keeps passing the path itself until both service repositories use a gradle-plugins
+   version containing `38c44ef`: the
    long-lived daemon this machine's builds were using (8 hours up, over 140 builds) started with a PATH without
    `docker`, and the script without its flag failed in it on 1.0.60.
 8. **Isolated Projects rejected.** In swissknife it stops at the first violation: `TestTaskConventions` reads the
@@ -121,27 +124,43 @@ without the settling build; its ratios agree within noise.
     gigabytes, and daemons from finished agent sessions (open item 5), around for longer.
 11. **Jib's tasks are matched by the Jib plugin's package, not by name or type.** Jib's tasks share no type: `jib`,
     `jibBuildTar` and `jibDockerBuild` implement `JibTask`, the Skaffold helpers don't, and all of them hold
-    `Project`. Matching the package covers every task type Jib registers, including ones a later version adds.
+    `Project`. Matching the package covers every task type Jib registers, including ones a later version adds. The
+    convention's test takes its task list from the same package, so it covers them too.
+12. **Agents run Gradle without a daemon** (`./gradlew --no-daemon …`, or `env GRADLE_OPTS=-Dorg.gradle.daemon=false
+    just <recipe>` for a recipe); decided by the lead after review. Gradle chooses a daemon by its start-up JVM
+    options alone, and all nine repositories share them, so agents' sandboxed builds and the owner's builds drew on
+    one pool (open item 5). Without a daemon, an agent's build runs in a process that exits with it: no sandboxed
+    daemon is left for the owner's builds, and no agent build runs in the owner's unsandboxed daemon. It isolates in
+    both directions, costs agents the warm daemon's speed (their builds take the old column of the timings above),
+    and costs the owner nothing.
+13. **lattice's `-Djava.net.preferIPv4Stack=true` removed, and `problems=fail` written out.** As a `-D` in
+    `org.gradle.jvmargs` it took effect only in a daemon lattice started, and there it made every other
+    repository's later builds IPv4-only. It had no stated reason since lattice's first commit, `72e2df5`, and no
+    lattice code opens sockets; lattice's build and publication tasks pass without it. The explicit `problems=fail`
+    matches the other repositories instead of relying on Gradle's default.
 
 ### Open items
 
 1. Done: gradle-plugins, acme-schema-catalogue, lattice and tools run the daemon, with watching off and
    `problems=fail`, and store with zero problems (decision 4). No exception to document.
-2. Done in gradle-plugins 1.0.61 rather than 1.0.62, as 1.0.61 is still unbuilt (decision 7). Left: drop the
-   `-Djib.dockerClient.executable` flag from `verify-service-images.sh` once modulith-example and
-   element-service-example use gradle-plugins 1.0.61, which their next `just build` after gradle-plugins publishes
-   adopts.
+2. Done in gradle-plugins `38c44ef`, in the next published version rather than a dedicated one (decision 7). Left:
+   drop the `-Djib.dockerClient.executable` flag from `verify-service-images.sh` once modulith-example and
+   element-service-example use a gradle-plugins version containing `38c44ef`, which their next `just build` after
+   gradle-plugins publishes adopts.
 3. Done, and buildSrc compiles in-process too (decision 3).
 4. examples' and tools' `just publish-libraries` fail on main: no module there publishes, so `publishToMavenLocal`
    does not exist. Delete the recipes or give them a module.
-5. A daemon serves every later compatible build, whoever starts it, so daemons cross agents' sandboxes both ways.
-   An agent's build ran in a long-lived daemon started outside any sandbox (8 hours up, over 140 builds) and opened
-   a direct network connection, which the agent's own sandbox refuses. A daemon started inside the sandbox reaches
-   the network only through the sandbox's proxy, which Java ignores (Jib's registry pull failed with
-   `SocketException: Operation not permitted`), so an owner's build that reuses it cannot download dependencies or
-   pull images. Decision 10 shortens how long such a daemon waits to be reused; keeping agents' daemons apart from
-   the owner's needs a difference in the agents' environment that Gradle checks when choosing a daemon, such as
-   their own Gradle user home or JVM option.
+5. Decided: agents build without a daemon (decision 12). A daemon serves every later compatible build, whoever
+   starts it, so daemons crossed agents' sandboxes both ways. An agent's build ran in a long-lived daemon started
+   outside any sandbox (8 hours up, over 140 builds) and opened a direct network connection, which the agent's own
+   sandbox refuses. A daemon started inside the sandbox reaches the network only through the sandbox's proxy, which
+   Java ignores (Jib's registry pull failed with `SocketException: Operation not permitted`), so an owner's build
+   that reuses it cannot download dependencies or pull images. Left: the rule holds only while every agent follows
+   it, and a daemon a sandboxed process already started still serves later builds until it idles out (decision 10)
+   or is stopped (the workspace `CONTEXT.md`, “Sandbox / Network Restrictions”, says how).
+6. Already there before this plan's changes: Jib starts the registry credential helpers (`docker-credential-*`) by
+   bare name through `ProcessBuilder` with its own environment, so in a daemon whose start-up PATH lacks them they
+   are not found, and Jib falls back to anonymous registry pulls. Backlog, not fixed.
 
 ## Plan as written
 
