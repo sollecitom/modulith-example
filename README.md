@@ -30,6 +30,8 @@ Tests never change process-wide state, such as the logging configuration or the 
   - Notes:
     - Keep it below the readiness probe's timeout.
 
+The Pulsar client's settings (`PULSAR_BROKER_URL`, its timeouts and any other Pulsar setting under `PULSAR_CONFIGURATION_`), `SHUTDOWN_GRACE_PERIOD` and the logging settings are as swissknife's README lists them; element-service-example's README describes each.
+
 ## Scenario
 
 The service showcases a banking application. In this much simplified example:
