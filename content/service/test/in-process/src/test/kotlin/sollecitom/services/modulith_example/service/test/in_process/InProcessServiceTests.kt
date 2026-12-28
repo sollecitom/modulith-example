@@ -22,6 +22,7 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
+import sollecitom.libs.swissknife.configuration.domain.Environment
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
@@ -76,17 +77,23 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
     fun `sending a payment whose processing takes longer than the configured processing timeout`() = testWithInvocationContext(timeout = timeout) {
 
         // Another instance of the service, in a group of its own, so it never shares the shared instance's producer names or messages.
-        val impatient = WebService.modulithExample(serviceEnvironment(brokerUrl = pulsar.pulsarBrokerUrl, groupName = "modulith-example-service-with-a-short-processing-timeout", "modules.payment_command_endpoint.processing.timeout" to SHORTER_THAN_PROCESSING.toString()))
+        val environment = serviceEnvironment(brokerUrl = pulsar.pulsarBrokerUrl, groupName = "modulith-example-service-with-a-short-processing-timeout", "modules.payment_command_endpoint.processing.timeout" to SHORTER_THAN_PROCESSING.toString())
         val payload = SendPayment.Arguments.jsonSerde.serialize(SendPayment.Arguments(SendPaymentCommand.create()))
 
-        val response = try {
-            impatient.start()
-            httpClient(Request(POST, impatient.httpURLWithPath("commands/send-payment/v1")).body(payload).withInvocationContext())
-        } finally {
-            impatient.stop()
-        }
+        val response = withStartedService(environment) { impatient -> httpClient(Request(POST, impatient.httpURLWithPath("commands/send-payment/v1")).body(payload).withInvocationContext()) }
 
         assertThat(response.status).isEqualTo(Status.INTERNAL_SERVER_ERROR)
+    }
+
+    private suspend fun <RESULT> withStartedService(environment: Environment, action: suspend (WebService) -> RESULT): RESULT {
+
+        val started = WebService.modulithExample(environment)
+        return try {
+            started.start()
+            action(started)
+        } finally {
+            started.stop()
+        }
     }
 
     private companion object {

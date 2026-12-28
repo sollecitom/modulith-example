@@ -1,6 +1,5 @@
 package sollecitom.services.modulith_example.service.starter
 
-import kotlinx.coroutines.runBlocking
 import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.pillar.openapi.conventions.WithStandardLocation
@@ -25,7 +24,6 @@ import sollecitom.libs.swissknife.pulsar.utils.withReadinessCheck
 import sollecitom.libs.swissknife.readiness.domain.ifFailed
 import sollecitom.libs.swissknife.service.domain.ModuleHost
 import sollecitom.libs.swissknife.service.domain.ServiceInfo
-import sollecitom.libs.swissknife.service.domain.ServiceModule
 import sollecitom.libs.swissknife.service.domain.checkStartupReadiness
 import sollecitom.libs.swissknife.service.domain.fromEnvironment
 import sollecitom.libs.swissknife.service.domain.shutdown
@@ -55,32 +53,13 @@ private class Service(private val environment: Environment, generators: Generato
     private val pulsarClient = ServiceProperties.pulsar.newClient(environment).withReadinessCheck()
     private val drivenAdapters = setOf(pulsarClient)
 
-    override val modules: Set<ServiceModule>
-    private val healthHttpDrivingAdapter: HealthHttpDrivingAdapter
-    private val mainHttpDrivingAdapter: EndpointHttpDrivingAdapter
+    override val modules = setOf( // TODO add account event processor when ready
+        depositEventEndpoint(pulsarClient.value, environment),
+        paymentCommandEndpoint(pulsarClient.value, environment),
+    )
 
-    init {
-        // The modules and HTTP driving adapters read their settings as they're built, so a refusal there stops the clients already built instead of leaving them running.
-        try {
-            modules = setOf( // TODO add account event processor when ready
-                depositEventEndpoint(pulsarClient.value, environment),
-                paymentCommandEndpoint(pulsarClient.value, environment),
-            )
-            healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, checks = drivenAdapters)
-            mainHttpDrivingAdapter = EndpointHttpDrivingAdapter.create(endpoints = httpEndpoints, environment = environment, meterRegistry = meterRegistry)
-        } catch (refusal: Exception) {
-            runCatching {
-                runBlocking {
-                    stopAll {
-                        pulsarClient.shutdown()
-                        meterRegistry.shutdown()
-                    }
-                }
-            }.exceptionOrNull()?.let(refusal::addSuppressed)
-            throw refusal
-        }
-    }
-
+    private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, checks = drivenAdapters)
+    private val mainHttpDrivingAdapter = EndpointHttpDrivingAdapter.create(endpoints = httpEndpoints, environment = environment, meterRegistry = meterRegistry)
     override val webInterface by lazy { WebInterface.local(port = mainHttpDrivingAdapter.port, healthPort = healthHttpDrivingAdapter.port) }
 
     override suspend fun start() {
