@@ -52,17 +52,15 @@ private class PaymentCommandEndpointModule(pulsarClient: PulsarClient, service: 
     companion object {
 
         private val moduleName = Name("payment-command-endpoint")
-        private const val ROOT = "modules.payment_command_endpoint"
+        private val root = "modules.${moduleName.value}"
+        private val defaultProcessingTimeout = 10.seconds
+        private val processingTimeout = EnvironmentKey.duration().defaulted("$root.processing.timeout", defaultProcessingTimeout)
 
-        /** How long a send-payment request waits for its payment to be processed before it fails, `10s` unless set, from `1ms` to `Int.MAX_VALUE` milliseconds, so a request never waits for ever. */
-        private val processingTimeout = EnvironmentKey.duration().defaulted("$ROOT.processing.timeout", 10.seconds)
-
-        /** The processing timeout [environment] sets, refusing one out of range and any key under the module's root that names none of its settings. */
         private fun processingTimeoutIn(environment: Environment): Duration {
 
             val problems = ConfigurationProblems()
             val timeout = problems.within(processingTimeout, environment, accepted = durationsInWholeMilliseconds)
-            problems.addUnknownKeys(environment, root = ROOT, settings = setOf(processingTimeout), unknownKeys = UnknownKeys.Refuse)
+            problems.addUnknownKeys(environment, root = root, settings = setOf(processingTimeout), unknownKeys = UnknownKeys.Refuse)
             problems.reportAndRefuseIfAny()
             return timeout!!
         }

@@ -16,6 +16,20 @@ The service is assembled in `content/service/starter`. Its callers, the starter 
 
 Tests never change process-wide state, such as the logging configuration or the standard output, because tests run in parallel. Each test JVM configures logging once, before any test runs, through swissknife's `logging-standard-test-configuration`, which every test source set gets at runtime from swissknife's `test-utils` or `security-scan`. The standard logging environment variables still override its levels and format. A test checking what was logged captures its logger's entries with `withCapturedLogs`.
 
+## Readiness settings
+
+- `STARTUP_READINESS_TIMEOUT` - how long the service waits at start-up for its driven adapters, the clients of the systems it depends on, to report ready, before it refuses to start.
+  - Optional.
+  - The value is a duration with its unit, from `1ms` to `Int.MAX_VALUE` milliseconds.
+  - The default value is `30s`.
+
+- `HEALTH_READINESS_TIMEOUT` - how long each of the `/readiness` endpoint's checks may take; they run at once, so a readiness request takes about this long at most.
+  - Optional.
+  - The value is a duration with its unit, from `1ms` to `Int.MAX_VALUE` milliseconds.
+  - The default value is `5s`.
+  - Notes:
+    - Keep it below the readiness probe's timeout.
+
 ## Scenario
 
 The service showcases a banking application. In this much simplified example:
@@ -74,7 +88,7 @@ There are different module types, which are the archetypes for every sort of com
 
 - A [command endpoint](#command-endpoint) that accepts `send-payment` commands over HTTP, and publishes them.
 - If the command is rejected, the endpoint informs the client.
-- `MODULES_PAYMENT_COMMAND_ENDPOINT_PROCESSING_TIMEOUT` (`modules.payment_command_endpoint.processing.timeout`) sets how long a request waits for its payment to be processed, `10s` unless set, from `1ms` to `Int.MAX_VALUE` milliseconds. Any other key under `modules.payment_command_endpoint` is refused at start-up.
+- `MODULES_PAYMENT_COMMAND_ENDPOINT_PROCESSING_TIMEOUT` (`modules.payment-command-endpoint.processing.timeout`) sets how long a request waits for its payment to be processed, `10s` unless set, from `1ms` to `Int.MAX_VALUE` milliseconds. Any other key under `modules.payment-command-endpoint` is refused at start-up.
 
 ##### Deposit Event Endpoint
 

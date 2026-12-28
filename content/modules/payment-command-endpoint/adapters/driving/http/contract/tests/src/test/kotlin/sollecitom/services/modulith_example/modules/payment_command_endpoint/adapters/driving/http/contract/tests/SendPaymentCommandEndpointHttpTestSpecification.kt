@@ -176,5 +176,5 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
     private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(SendPaymentCommandEndpoint(application, processingTimeout = longEnoughToProcess)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable), meterRegistry = meterRegistry)
 }
 
-// Longer than any processing result these tests complete takes to arrive.
+// Longer than any of these tests takes to complete a processing result.
 private val longEnoughToProcess = 10.seconds
