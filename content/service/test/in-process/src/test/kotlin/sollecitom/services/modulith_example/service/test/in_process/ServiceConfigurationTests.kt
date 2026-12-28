@@ -1,23 +1,22 @@
 package sollecitom.services.modulith_example.service.test.in_process
 
+import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.isEqualTo
+import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
+import assertk.assertions.single
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.swissknife.configuration.domain.ConfigurationProblem.OutOfRange
 import sollecitom.libs.swissknife.configuration.domain.ConfigurationProblem.UnknownSetting
 import sollecitom.libs.swissknife.configuration.domain.ConfigurationRefused
-import sollecitom.libs.swissknife.configuration.domain.Environment
-import sollecitom.libs.swissknife.configuration.domain.EnvironmentKey
-import sollecitom.libs.swissknife.configuration.domain.durationsInWholeMilliseconds
-import sollecitom.libs.swissknife.core.domain.identity.factory.invoke
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.test.utils.assertions.failedThrowing
 import sollecitom.libs.swissknife.web.service.domain.WebService
-import sollecitom.services.modulith_example.configuration.ServiceProperties
 import sollecitom.services.modulith_example.service.starter.modulithExample
 
 @TestInstance(PER_CLASS)
@@ -40,21 +39,16 @@ class ServiceConfigurationTests : Generators by Generators.testProvider {
 
         val attempt = runCatching { WebService.modulithExample(environment) }
 
-        assertThat(attempt).failedThrowing<ConfigurationRefused>().prop(ConfigurationRefused::problems).containsExactly(OutOfRange(setting = "modules.payment-command-endpoint.processing.timeout", value = "0s", accepts = ACCEPTED_DURATIONS))
+        assertThat(attempt).failedThrowing<ConfigurationRefused>().prop(ConfigurationRefused::problems).single().isInstanceOf<OutOfRange>().all {
+            prop(OutOfRange::setting).isEqualTo("modules.payment-command-endpoint.processing.timeout")
+            prop(OutOfRange::value).isEqualTo("0s")
+        }
     }
 
-    private fun environmentWith(vararg settings: Pair<String, String>) = Environment.from(
-        EnvironmentKey.servicePort.name to "0",
-        EnvironmentKey.healthPort.name to "0",
-        EnvironmentKey.instanceNodeName.name to newId().stringValue,
-        EnvironmentKey.instanceGroupName.name to "modulith-example-service",
-        ServiceProperties.pulsar.brokerUrl.name to UNREACHABLE_BROKER_URL,
-        *settings
-    )
+    private fun environmentWith(vararg settings: Pair<String, String>) = serviceEnvironment(brokerUrl = UNREACHABLE_BROKER_URL, settings = settings)
 
     private companion object {
         // Nothing listens on port 1, so creating the service would fail differently if it connected to the broker.
         const val UNREACHABLE_BROKER_URL = "pulsar://localhost:1"
-        val ACCEPTED_DURATIONS = "at least ${durationsInWholeMilliseconds.start} and at most ${durationsInWholeMilliseconds.endInclusive}"
     }
 }

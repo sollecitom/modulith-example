@@ -1,8 +1,6 @@
 package sollecitom.services.modulith_example.service.test.in_process
 
 import org.http4k.client.ApacheAsyncClient
-import sollecitom.libs.swissknife.configuration.domain.Environment
-import sollecitom.libs.swissknife.configuration.domain.EnvironmentKey
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -24,7 +22,6 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
-import sollecitom.libs.swissknife.core.domain.identity.factory.invoke
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
@@ -32,7 +29,6 @@ import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.pulsar.test.utils.newPulsarContainer
 import sollecitom.libs.swissknife.web.api.test.utils.withResponseTimeout
 import sollecitom.libs.swissknife.web.service.domain.WebService
-import sollecitom.services.modulith_example.configuration.ServiceProperties
 import sollecitom.services.modulith_example.service.starter.modulithExample
 import sollecitom.services.modulith_example.service.test.specification.ServiceTestSpecification
 import kotlin.time.Duration.Companion.milliseconds
@@ -46,7 +42,6 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
     override val pulsar = newPulsarContainer()
 
     //    override val postgres = PostgresDockerContainer()
-    private val httpServerProperties = mapOf(EnvironmentKey.servicePort to "0", EnvironmentKey.healthPort to "0")
 
     //    override val postgresConnectionOptions by lazy { postgres.connectionOptions() }
 //    private val openTelemetryProperties by lazy {
@@ -61,16 +56,7 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
 //            ServiceProperties.postgresPassword to postgresConnectionOptions.password.value
 //        )
 //    }
-    private val pulsarProperties by lazy {
-        mapOf(
-            ServiceProperties.pulsar.brokerUrl to pulsar.pulsarBrokerUrl
-        )
-    }
-    private val serviceInstanceProperties = mapOf(
-        EnvironmentKey.instanceNodeName to newId().stringValue,
-        EnvironmentKey.instanceGroupName to "modulith-example-service"
-    )
-    private val environment by lazy { environmentWith() }
+    private val environment by lazy { serviceEnvironment(brokerUrl = pulsar.pulsarBrokerUrl) }
     override val service by lazy { WebService.modulithExample(environment) }
     override val httpClient = ApacheAsyncClient.withResponseTimeout(20.seconds)
 
@@ -89,22 +75,19 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
     @Test
     fun `sending a payment whose processing takes longer than the configured processing timeout`() = testWithInvocationContext(timeout = timeout) {
 
-        // Another instance of the service, so its producers are named apart from the shared one's.
-        val impatient = WebService.modulithExample(environmentWith(EnvironmentKey.instanceNodeName.name to newId().stringValue, "modules.payment_command_endpoint.processing.timeout" to SHORTER_THAN_PROCESSING.toString()))
-        impatient.start()
+        // Another instance of the service, in a group of its own, so it never shares the shared instance's producer names or messages.
+        val impatient = WebService.modulithExample(serviceEnvironment(brokerUrl = pulsar.pulsarBrokerUrl, groupName = "modulith-example-service-with-a-short-processing-timeout", "modules.payment_command_endpoint.processing.timeout" to SHORTER_THAN_PROCESSING.toString()))
         val payload = SendPayment.Arguments.jsonSerde.serialize(SendPayment.Arguments(SendPaymentCommand.create()))
-        val request = Request(POST, impatient.httpURLWithPath("commands/send-payment/v1")).body(payload).withInvocationContext()
 
         val response = try {
-            httpClient(request)
+            impatient.start()
+            httpClient(Request(POST, impatient.httpURLWithPath("commands/send-payment/v1")).body(payload).withInvocationContext())
         } finally {
             impatient.stop()
         }
 
         assertThat(response.status).isEqualTo(Status.INTERNAL_SERVER_ERROR)
     }
-
-    private fun environmentWith(vararg settings: Pair<String, String>) = Environment.from(*((httpServerProperties + pulsarProperties + serviceInstanceProperties).map { (key, value) -> key.name to value } + settings).toTypedArray())
 
     private companion object {
         // Well below the time the payment command endpoint's stubbed processing takes.
