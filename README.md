@@ -14,9 +14,27 @@ The service is assembled in `content/service/starter`. Its callers, the starter 
 - `start()` fails fast: it checks the driven adapters are ready, then starts the modules and the HTTP driving adapters.
 - `stop()` is one `stopAll { … }`, each component's `shutdown()` one step in it. Every step runs even when an earlier one fails, each is logged under its component's name, and the failures are thrown together at the end, so a component left running never goes unnoticed. The service logs that it stopped only after `stopAll` returns, so a failed shutdown never reads as a clean one.
 
-Tests never change process-wide state, such as the logging configuration or the standard output, because tests run in parallel. Each test JVM configures logging once, before any test runs, through swissknife's `logging-standard-test-configuration`, which every test source set gets at runtime from swissknife's `test-utils` or `security-scan`. The standard logging environment variables still override its levels and format. A test checking what was logged captures its logger's entries with `withCapturedLogs`.
+Tests never change process-wide state, such as the logging configuration or the standard output, because tests run in parallel. Each test JVM configures logging once, before any test runs, through swissknife's `logging-standard-test-configuration`, which every test source set gets at runtime from swissknife's `test-utils`, directly or through a module that carries it, such as `security-scan`. The standard logging environment variables still override its levels and format. A test checking what was logged captures its logger's entries with `withCapturedLogs`.
 
-## Readiness settings
+## Settings
+
+The service reads these settings, each named here by its environment variable.
+
+- `SERVICE_PORT` and `HEALTH_PORT` - the ports of the HTTP server for the application endpoints, and of the one for the health, readiness and metrics endpoints.
+  - Mandatory.
+  - `0` picks a free port.
+
+- `INSTANCE_NODE_NAME` - the name of this instance, unique among the service's instances and kept across restarts; it is the instance's id in the service's identity.
+  - Mandatory.
+
+- `PULSAR_BROKER_URL` - the URL of the Apache Pulsar broker.
+  - Mandatory.
+  - Example value: `pulsar://localhost:6650`.
+
+- `PULSAR_CONNECTION_TIMEOUT`, `PULSAR_OPERATION_TIMEOUT` and `PULSAR_LOOKUP_TIMEOUT` - how long the Pulsar client waits for a connection, an operation and a topic lookup.
+  - Optional.
+  - The values are durations with their unit, from `1ms` to `Int.MAX_VALUE` milliseconds, `30s` each by default.
+  - Any other Pulsar client setting goes under `pulsar.configuration.<name>`, by the name Pulsar's `ClientBuilder.loadConf` accepts; an unknown name is refused at start-up.
 
 - `STARTUP_READINESS_TIMEOUT` - how long the service waits at start-up for its driven adapters, the clients of the systems it depends on, to report ready, before it refuses to start.
   - Optional.
@@ -30,7 +48,21 @@ Tests never change process-wide state, such as the logging configuration or the 
   - Notes:
     - Keep it below the readiness probe's timeout.
 
-The Pulsar client's settings (`PULSAR_BROKER_URL`, its timeouts and any other Pulsar setting under `PULSAR_CONFIGURATION_`), `SHUTDOWN_GRACE_PERIOD` and the logging settings are as swissknife's README lists them; element-service-example's README describes each.
+- `LOGGING_LEVEL_DEFAULT`, `LOGGING_LEVELS` and `LOGGING_FORMAT` - the level loggers log from, per-logger overrides of it (such as `org.eclipse.jetty=INFO`, where each key is a logger-name prefix and the longest matching key wins), and whether log lines are `plain` text or `json`.
+  - Optional.
+  - The defaults are `INFO`, overrides quietening some third-party loggers, and `plain`. Levels match in any case.
+  - An empty or unknown level, or an unknown format, is refused at start-up.
+
+- `MODULES_PAYMENT_COMMAND_ENDPOINT_PROCESSING_TIMEOUT` (`modules.payment-command-endpoint.processing.timeout`) - how long a send-payment request waits for its payment to be processed.
+  - Optional.
+  - The value is a duration with its unit, from `1ms` to `Int.MAX_VALUE` milliseconds.
+  - The default value is `10s`.
+  - Any other key under `modules.payment-command-endpoint` is refused at start-up.
+
+- `RANDOM_SEED` - a number seeding random data generation, which makes ids and key material predictable; for tests only.
+  - Optional.
+
+The shutdown grace period (`SHUTDOWN_GRACE_PERIOD`) and the event-processing retry delays (`EVENT_PROCESSING_RETRY_INITIAL_DELAY` and `EVENT_PROCESSING_RETRY_MAXIMUM_DELAY`) arrive with the account event processor, which the service doesn't run yet.
 
 ## Scenario
 
@@ -90,7 +122,7 @@ There are different module types, which are the archetypes for every sort of com
 
 - A [command endpoint](#command-endpoint) that accepts `send-payment` commands over HTTP, and publishes them.
 - If the command is rejected, the endpoint informs the client.
-- `MODULES_PAYMENT_COMMAND_ENDPOINT_PROCESSING_TIMEOUT` (`modules.payment-command-endpoint.processing.timeout`) sets how long a request waits for its payment to be processed, `10s` unless set, from `1ms` to `Int.MAX_VALUE` milliseconds. Any other key under `modules.payment-command-endpoint` is refused at start-up.
+- How long a request waits for its payment to be processed is a setting, described under “Settings”.
 
 ##### Deposit Event Endpoint
 
