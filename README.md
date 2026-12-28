@@ -130,6 +130,7 @@ There are different module types, which are the archetypes for every sort of com
 
 ##### Account Event Processor
 
+- Built, but not yet wired into the service: `Service.kt` doesn't declare it among its modules.
 - An [event processor](#event-processor) that processes all the events for an account, and publishes the results of the processing.
 - If the current balance wouldn't cover a payment, the `send-payment` command is rejected.
 - If the target account is equal to the source account, the `send-payment` command is rejected.
