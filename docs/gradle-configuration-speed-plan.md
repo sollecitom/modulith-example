@@ -1,10 +1,11 @@
 # Gradle configuration speed plan
 
-## Where things stand, 28 December 2026, 04:46 GMT
+## Where things stand, 28 December 2026, 04:57 GMT
 
 Status: steps 1 and 2 done in all nine repositories; step 3 evaluated and rejected. backend-skeleton does not exist.
 The follow-ups (open items 1 to 3, decisions 10 to 13, corrected decisions 3 and 7) and one review round are
-committed on branch `gradle-speed-followups` in every repository, cut from local main, not merged and not pushed.
+reviewed (one review round, confirmed by the reviewer) and fast-forwarded onto local main in every repository; not
+pushed yet.
 gradle-plugins is not yet published; the version that carries the Jib convention change (commit `38c44ef`) is the
 one `PublicationHashGate` picks when it publishes. Nothing is running.
 
@@ -16,7 +17,7 @@ and 11). The review round's builds (gradle-plugins and lattice) ran with `--no-d
 
 | Step | Status |
 |---|---|
-| 1. Daemon on locally | Done in the nine repositories; `--no-daemon` belongs nowhere (no build runs once) |
+| 1. Daemon on locally | Done in the nine repositories; the owner's builds never pass `--no-daemon` (none runs once); agents' builds always do (decision 12) |
 | 2. Configuration-cache problems fail | Done: zero problems in the nine, `problems=fail` set; exceptions below |
 | 3. Isolated Projects | Rejected, reasons below |
 
@@ -45,7 +46,8 @@ without the settling build; its ratios agree within noise.
 1. **Daemon on, by removing `org.gradle.daemon=false`** (on is Gradle's default). No repository has CI workflows
    or Dockerfiles; images are built by Jib inside the Gradle build. Every scripted build (`just build`, `publish`,
    `verify-service-images.sh`, the license and SBOM scripts) runs as one of many Gradle invocations in an
-   interactive workflow, so none runs once and `--no-daemon` is passed nowhere.
+   interactive workflow, so none runs once and the owner's builds never pass `--no-daemon`. Agents' builds are the
+   exception: they always run without a daemon, for isolation rather than speed (decision 12).
 2. **File-system watching off (`org.gradle.vfs.watch=false`).** With the daemon on, a warm daemon reported
    `compileKotlin UP-TO-DATE` for a module whose source had just been edited: one of two edit-then-build runs was
    stale, and a 3-second pause before the build made it recompile, so the edit raced the file-system events.
@@ -132,7 +134,9 @@ without the settling build; its ratios agree within noise.
     one pool (open item 5). Without a daemon, an agent's build runs in a process that exits with it: no sandboxed
     daemon is left for the owner's builds, and no agent build runs in the owner's unsandboxed daemon. It isolates in
     both directions, costs agents the warm daemon's speed (their builds take the old column of the timings above),
-    and costs the owner nothing.
+    and costs the owner nothing. Enforced from the agents' environment: the lead set
+    `GRADLE_OPTS=-Dorg.gradle.daemon=false` in the Claude Code user settings (`env`), which covers every agent
+    session started after it, and the `!` commands run inside one.
 13. **lattice's `-Djava.net.preferIPv4Stack=true` removed, and `problems=fail` written out.** As a `-D` in
     `org.gradle.jvmargs` it took effect only in a daemon lattice started, and there it made every other
     repository's later builds IPv4-only. It had no stated reason since lattice's first commit, `72e2df5`, and no
@@ -155,8 +159,8 @@ without the settling build; its ratios agree within noise.
    outside any sandbox (8 hours up, over 140 builds) and opened a direct network connection, which the agent's own
    sandbox refuses. A daemon started inside the sandbox reaches the network only through the sandbox's proxy, which
    Java ignores (Jib's registry pull failed with `SocketException: Operation not permitted`), so an owner's build
-   that reuses it cannot download dependencies or pull images. Left: the rule holds only while every agent follows
-   it, and a daemon a sandboxed process already started still serves later builds until it idles out (decision 10)
+   that reuses it cannot download dependencies or pull images. The rule is enforced from the agents' environment
+   (decision 12); left: sessions started before that setting, and a daemon a sandboxed process already started still serves later builds until it idles out (decision 10)
    or is stopped (the workspace `CONTEXT.md`, “Sandbox / Network Restrictions”, says how).
 6. Already there before this plan's changes: Jib starts the registry credential helpers (`docker-credential-*`) by
    bare name through `ProcessBuilder` with its own environment, so in a daemon whose start-up PATH lacks them they
