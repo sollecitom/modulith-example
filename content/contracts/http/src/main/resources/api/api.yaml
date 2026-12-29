@@ -15,6 +15,8 @@ paths:
           $ref: '#/components/responses/OpenApiDefinition'
         "400":
           $ref: '#/components/responses/BadRequest'
+        "413":
+          $ref: '#/components/responses/ContentTooLarge'
         "415":
           $ref: '#/components/responses/UnsupportedMediaType'
         422:
@@ -53,6 +55,8 @@ paths:
           $ref: '#/components/responses/DepositEventResponse'
         "400":
           $ref: '#/components/responses/BadRequest'
+        "408":
+          $ref: '#/components/responses/RequestTimeout'
         "413":
           $ref: '#/components/responses/ContentTooLarge'
         "415":
@@ -93,6 +97,8 @@ paths:
           $ref: '#/components/responses/SendPaymentCommandResponse'
         "400":
           $ref: '#/components/responses/BadRequest'
+        "408":
+          $ref: '#/components/responses/RequestTimeout'
         "413":
           $ref: '#/components/responses/ContentTooLarge'
         "415":
@@ -228,6 +234,18 @@ components:
           schema:
             type: string
           example: "body 'body' must be object"
+      headers:
+        content-type:
+          $ref: '#/components/headers/contentType'
+        content-length:
+          $ref: '#/components/headers/contentLength'
+    RequestTimeout:
+      description: The request body stopped arriving before it was whole.
+      content:
+        text/plain:
+          schema:
+            type: string
+          example: "the request body stopped arriving before it was whole"
       headers:
         content-type:
           $ref: '#/components/headers/contentType'
