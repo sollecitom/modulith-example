@@ -219,6 +219,16 @@ components:
     # Standard error responses
     BadRequest:
       description: The request could not be understood e.g., headers, query parameters or request body are malformed.
+      content:
+        text/plain:
+          schema:
+            type: string
+          example: "body 'body' must be object"
+      headers:
+        content-type:
+          $ref: '#/components/headers/contentType'
+        content-length:
+          $ref: '#/components/headers/contentLength'
     UnsupportedMediaType:
       description: The content type in the request body is not supported.
     ApiError:
