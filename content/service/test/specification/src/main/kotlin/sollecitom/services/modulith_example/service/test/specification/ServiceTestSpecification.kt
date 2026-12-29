@@ -6,7 +6,7 @@ import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.messaging.domain.topic.Topic
 import sollecitom.libs.swissknife.pulsar.test.utils.admin
-import sollecitom.libs.swissknife.pulsar.utils.ensureTopicExistsWithSchema
+import sollecitom.libs.swissknife.pulsar.test.utils.ensureTopicExistsWithSchema
 import sollecitom.libs.swissknife.web.api.test.utils.MonitoringEndpointsTestSpecification
 import sollecitom.libs.swissknife.web.api.test.utils.PrometheusMetricsEndpointTestSpecification
 import sollecitom.libs.swissknife.web.api.utils.api.HttpApiDefinition
