@@ -3,7 +3,6 @@ plugins {
     id("sollecitom.jib-docker-build-conventions")
 }
 
-import com.palantir.gradle.gitversion.VersionDetails
 import sollecitom.plugins.conventions.task.jib.JibDockerBuildConvention
 
 dependencies {
@@ -38,7 +37,8 @@ dependencies {
 val serviceName = "modulith-example-service"
 val dockerRemoteRepository = rootProject.extra["dockerRemoteRepository"] as String
 val dockerBaseImageParam = rootProject.extra["dockerBaseImageParam"] as String
-val gitVersion = rootProject.extra["gitVersion"] as VersionDetails
+@Suppress("UNCHECKED_CAST")
+val gitCommitHash = rootProject.extra["gitCommitHash"] as Provider<String>
 val mainAppPort = "8081"
 val healthAppPort = "8082"
 val tmpVolume = "/tmp"
@@ -51,7 +51,7 @@ configure<JibDockerBuildConvention.Extension> {
     reproducibleBuild = true
     volumes = listOf(tmpVolume)
     // Lazy, so git runs only when an image is built, never while configuring: its output would key the configuration cache.
-    tags = provider { listOfNotNull(gitVersion.gitHashFull) }
+    tags = gitCommitHash.map(::listOf)
     jvmFlags = listOf(
         // Capture heap dump + JVM fatal-error log to the writable /tmp volume, then exit so the orchestrator restarts cleanly.
         "-XX:+HeapDumpOnOutOfMemoryError",

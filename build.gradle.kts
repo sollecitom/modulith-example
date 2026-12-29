@@ -1,8 +1,4 @@
-import com.palantir.gradle.gitversion.VersionDetails
-import groovy.lang.Closure
-
 plugins {
-    alias(libs.plugins.com.palantir.git.version)
     alias(libs.plugins.sollecitom.dependency.update.conventions)
     alias(libs.plugins.sollecitom.aggregate.test.metrics.conventions)
     alias(libs.plugins.sollecitom.kotlin.library.conventions) apply false
@@ -11,8 +7,11 @@ plugins {
     alias(libs.plugins.sollecitom.security.scan.conventions) apply false
 }
 
-@Suppress("UNCHECKED_CAST")
-val versionDetails = extra["versionDetails"] as Closure<VersionDetails>
-extra["gitVersion"] = versionDetails()
+// The commit image tags name, or none outside a git repository. Lazy, so git runs only when a task reads it, never while configuring.
+val gitCommit = providers.exec {
+    commandLine("git", "rev-parse", "HEAD")
+    isIgnoreExitValue = true
+}
+extra["gitCommitHash"] = gitCommit.result.zip(gitCommit.standardOutput.asText) { result, output -> output.trim().takeIf { result.exitValue == 0 } }
 extra["dockerRemoteRepository"] = findProperty("dockerRemoteRepository") ?: "ghcr.io/sollecitom"
 extra["dockerBaseImageParam"] = findProperty("dockerBaseImageParam") ?: "eclipse-temurin:25-jre-noble"
