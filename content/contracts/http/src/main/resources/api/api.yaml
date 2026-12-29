@@ -228,7 +228,7 @@ components:
 
     # Standard failure responses, each an application/problem+json body whose reason names why (RFC 9457).
     BadRequest:
-      description: The request could not be understood, as a part of it is missing or invalid, its body couldn't be read whole or isn't the gzip it's marked as, or its invocation context is invalid.
+      description: The request could not be understood, as a part of it is missing or invalid, its body couldn't be read whole or isn't the gzip it's marked as, or its invocation context is invalid. Clients read the failure leniently and don't validate it against the schema, which describes what this service sends; a newer version may add reasons and facts.
       content:
         application/problem+json:
           schema:
@@ -248,7 +248,7 @@ components:
         content-length:
           $ref: '#/components/headers/contentLength'
     RequestTimeout:
-      description: The request body stopped arriving before it was whole.
+      description: The request body stopped arriving before it was whole. Clients read the failure leniently and don't validate it against the schema, which describes what this service sends; a newer version may add reasons and facts.
       content:
         application/problem+json:
           schema:
@@ -262,7 +262,7 @@ components:
         content-length:
           $ref: '#/components/headers/contentLength'
     ContentTooLarge:
-      description: The request body is over the service's size limit, as sent or once decompressed.
+      description: The request body is over the service's size limit, as sent or once decompressed. Clients read the failure leniently and don't validate it against the schema, which describes what this service sends; a newer version may add reasons and facts.
       content:
         application/problem+json:
           schema:
@@ -276,7 +276,7 @@ components:
         content-length:
           $ref: '#/components/headers/contentLength'
     UnsupportedMediaType:
-      description: The content type in the request body is not supported.
+      description: The content type in the request body is not supported. Clients read the failure leniently and don't validate it against the schema, which describes what this service sends; a newer version may add reasons and facts.
       content:
         application/problem+json:
           schema:
@@ -290,7 +290,7 @@ components:
         content-length:
           $ref: '#/components/headers/contentLength'
     AccessRequired:
-      description: The operation requires an authenticated access, or an unauthenticated one, and the invocation's access is the other kind.
+      description: The operation requires an authenticated access, or an unauthenticated one, and the invocation's access is the other kind. Clients read the failure leniently and don't validate it against the schema, which describes what this service sends; a newer version may add reasons and facts.
       content:
         application/problem+json:
           schema:
@@ -308,7 +308,7 @@ components:
     BadGateway:
       description: A dependent service is not responding.
     UnexpectedError:
-      description: Something went wrong unexpectedly, after the request may have applied.
+      description: Something went wrong unexpectedly, after the request may have applied. Clients read the failure leniently and don't validate it against the schema, which describes what this service sends; a newer version may add reasons and facts.
       content:
         application/problem+json:
           schema:
