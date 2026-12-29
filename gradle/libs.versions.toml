@@ -33,7 +33,6 @@ swissknife-json-utils = { module = "sollecitom.swissknife:json-utils", version.r
 swissknife-pagination-test-utils = { module = "sollecitom.swissknife:pagination-test-utils", version.ref = "sollecitom-swissknife" }
 swissknife-sql-domain = { module = "sollecitom.swissknife:sql-domain", version.ref = "sollecitom-swissknife" }
 swissknife-sql-postgres-container = { module = "sollecitom.swissknife:sql-postgres-container", version.ref = "sollecitom-swissknife" }
-swissknife-sql-postgres-utils = { module = "sollecitom.swissknife:sql-postgres-utils", version.ref = "sollecitom-swissknife" }
 swissknife-openapi-provider = { module = "sollecitom.swissknife:openapi-provider", version.ref = "sollecitom-swissknife" }
 swissknife-openapi-parser = { module = "sollecitom.swissknife:openapi-parser", version.ref = "sollecitom-swissknife" }
 swissknife-openapi-checking-test-utils = { module = "sollecitom.swissknife:openapi-checking-test-utils", version.ref = "sollecitom-swissknife" }

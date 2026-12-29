@@ -12,7 +12,6 @@ dependencies {
     api(libs.swissknife.ddd.test.utils)
     api(libs.swissknife.kotlin.extensions)
     api(libs.swissknife.sql.postgres.container)
-    api(libs.swissknife.sql.postgres.utils)
     api(libs.swissknife.web.openapi.test.utils)
     api(libs.swissknife.pulsar.test.utils)
     api(libs.pillar.web.api.test.utils)
