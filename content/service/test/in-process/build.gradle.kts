@@ -12,4 +12,5 @@ dependencies {
     testImplementation(libs.pillar.acme.business.domain)
     testImplementation(libs.pillar.messaging.conventions)
     testImplementation(projects.modulesPaymentCommandEndpointAdaptersDrivingHttpEndpoint)
+    testImplementation(libs.swissknife.kotlin.failure.policy)
 }

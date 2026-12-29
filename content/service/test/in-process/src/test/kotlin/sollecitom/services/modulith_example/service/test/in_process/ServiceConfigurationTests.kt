@@ -1,5 +1,6 @@
 package sollecitom.services.modulith_example.service.test.in_process
 
+import sollecitom.libs.swissknife.kotlin.failure.policy.catchingFailures
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -27,7 +28,7 @@ class ServiceConfigurationTests : Generators by Generators.testProvider {
 
         val environment = environmentWith("modules.payment_command_endpoint.processing.timout" to "1s")
 
-        val attempt = runCatching { WebService.modulithExample(environment) }
+        val attempt = catchingFailures { WebService.modulithExample(environment) }
 
         assertThat(attempt).failedThrowing<ConfigurationRefused>().prop(ConfigurationRefused::problems).containsExactly(UnknownSetting(key = "modules-payment-command-endpoint-processing-timout", root = "modules.payment-command-endpoint"))
     }
@@ -37,7 +38,7 @@ class ServiceConfigurationTests : Generators by Generators.testProvider {
 
         val environment = environmentWith("modules.payment_command_endpoint.processing.timeout" to "0s")
 
-        val attempt = runCatching { WebService.modulithExample(environment) }
+        val attempt = catchingFailures { WebService.modulithExample(environment) }
 
         assertThat(attempt).failedThrowing<ConfigurationRefused>().prop(ConfigurationRefused::problems).single().isInstanceOf<OutOfRange>().all {
             prop(OutOfRange::setting).isEqualTo("modules.payment-command-endpoint.processing.timeout")
