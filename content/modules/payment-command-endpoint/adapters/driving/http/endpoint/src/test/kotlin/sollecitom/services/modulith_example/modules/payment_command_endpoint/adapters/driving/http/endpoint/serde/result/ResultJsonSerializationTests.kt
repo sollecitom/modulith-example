@@ -3,7 +3,6 @@ package sollecitom.services.modulith_example.modules.payment_command_endpoint.ad
 import assertk.Assert
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.json.serialization.test.utils.AcmeJsonSerdeTestSpecification
@@ -25,7 +24,6 @@ class ResultJsonSerializationTests : AcmeJsonSerdeTestSpecification<ApplicationR
 
     override val jsonSerde get() = ApplicationResult.jsonSerde
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     override fun Assert<ApplicationResult>.matches(expected: ApplicationResult) = given { actual ->
 
         when(actual) {

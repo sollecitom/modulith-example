@@ -1,6 +1,5 @@
 package sollecitom.services.modulith_example.modules.payment_command_endpoint.adapters.driving.http.endpoint.serde.result
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.json.JSONObject
 import sollecitom.libs.swissknife.json.utils.getRequiredBoolean
 import sollecitom.libs.swissknife.json.utils.getRequiredString
@@ -22,7 +21,6 @@ private object ResultJsonSerde : JsonSerde.SchemaAware<ApplicationResult> {
     private const val SCHEMA_LOCATION = "modulith-example/payment-command-endpoint/result/Result.json"
     override val schema by lazy { jsonSchemaAt(SCHEMA_LOCATION) }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     override fun serialize(value: ApplicationResult): JSONObject {
 
         val json = JSONObject()

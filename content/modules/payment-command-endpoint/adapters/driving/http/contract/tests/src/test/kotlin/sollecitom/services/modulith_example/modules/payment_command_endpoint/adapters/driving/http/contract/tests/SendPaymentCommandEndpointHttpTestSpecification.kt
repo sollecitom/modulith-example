@@ -9,7 +9,6 @@ import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart.UNDISPATCHED
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import org.http4k.core.Method
 import org.http4k.core.Request
@@ -151,7 +150,6 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
 
     private fun requestPayload(command: SendPaymentCommand = SendPaymentCommand.create()) = SendPayment.Arguments.jsonSerde.serialize(SendPayment.Arguments(command))
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     private fun Assert<ApplicationResult>.matches(expected: ApplicationResult) = given { actual ->
 
         when(actual) {
