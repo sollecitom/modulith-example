@@ -17,34 +17,24 @@ import sollecitom.services.modulith_example.modules.payment_command_endpoint.dom
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.domain.model.SendPaymentProcessingResultSubscriber
 import sollecitom.services.modulith_example.shared.account.domain.model.event.AccountEvent
 import sollecitom.services.modulith_example.shared.account.domain.model.event.SendPaymentCommand
-import sollecitom.services.modulith_example.shared.account.domain.model.event.SendPaymentCommandReceived
 
 private class ApplicationImplementation(private val publisher: MessagePublisher<AccountEvent>, commandOutcomeSubscriber: SendPaymentProcessingResultSubscriber, generators: Generators, messagePropertyNames: MessagePropertyNames) : Application, SendPaymentProcessingResultSubscriber by commandOutcomeSubscriber, MessagePropertyNames by messagePropertyNames, Generators by generators {
 
     context(invocationContext: InvocationContext<*>)
     override suspend fun sendPayment(arguments: SendPayment.Arguments): ApplicationResult {
 
-        val event = arguments.asEvent { error ->
-            if (error is SendPaymentCommand.CannotTargetSourceAccountException) return CannotTargetSourceAccount
-            throw error
+        val command = try {
+            SendPaymentCommand(arguments.sourceAccount, arguments.amount, arguments.targetAccount)
+        } catch (_: SendPaymentCommand.CannotTargetSourceAccountException) {
+            return CannotTargetSourceAccount
         }
+        val event = command.asEvent()
         val processingResult = event.processingResult()
         publisher.publish(event)
         return processingResult.asApplicationResult()
     }
 
     private fun Deferred<PaymentProcessingResult>.asApplicationResult(): ApplicationResult = ApplicationResult.Successful(this)
-
-    context(invocationContext: InvocationContext<*>)
-    private inline fun SendPayment.Arguments.asEvent(id: Id = newId(), timestamp: Instant = clock.now(), onError: (Exception) -> Nothing): SendPaymentCommandReceived {
-
-        val commandReceived = try {
-            SendPaymentCommand(sourceAccount, amount, targetAccount)
-        } catch (error: Exception) {
-            onError(error)
-        }
-        return commandReceived.asEvent(id = id, timestamp = timestamp)
-    }
 
     context(invocationContext: InvocationContext<*>)
     private fun SendPaymentCommand.asEvent(id: Id = newId(), timestamp: Instant = clock.now()) = asEvent(Event.Metadata(id = id, timestamp = timestamp, context = Event.Context(invocation = invocationContext)))
