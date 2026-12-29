@@ -111,5 +111,5 @@ interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpec
         override suspend fun publishDepositEvent(arguments: PublishDepositEvent.Arguments): ApplicationResult = application.publishDepositEvent(arguments)
     })
 
-    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(DepositEventEndpoint(application)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable), meterRegistry = meterRegistry)
+    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(DepositEventEndpoint(application)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry)
 }
