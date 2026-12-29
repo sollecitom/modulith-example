@@ -10,4 +10,5 @@ dependencies {
 
     testImplementation(projects.sharedAccountDomainTestUtils)
     testImplementation(libs.swissknife.core.test.utils)
+    testImplementation(libs.swissknife.kotlin.failure.policy)
 }

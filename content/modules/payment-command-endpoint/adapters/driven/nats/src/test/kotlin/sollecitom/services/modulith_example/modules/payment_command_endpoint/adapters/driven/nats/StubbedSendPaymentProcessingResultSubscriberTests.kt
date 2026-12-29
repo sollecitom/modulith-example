@@ -1,5 +1,6 @@
 package sollecitom.services.modulith_example.modules.payment_command_endpoint.adapters.driven.nats
 
+import sollecitom.libs.swissknife.kotlin.failure.policy.suspendCatchingFailures
 import assertk.assertThat
 import assertk.assertions.hasMessage
 import assertk.assertions.isTrue
@@ -25,7 +26,7 @@ class StubbedSendPaymentProcessingResultSubscriberTests : Generators by Generato
 
         val processingResult = with(subscriber) { command.processingResult() }
         val wasCompletedImmediately = processingResult.isCompleted
-        val outcome = runCatching { processingResult.await() }
+        val outcome = suspendCatchingFailures { processingResult.await() }
 
         assertThat(wasCompletedImmediately).isTrue()
         assertThat(outcome).failedThrowing<IllegalStateException>().hasMessage("Result could not be awaited")
