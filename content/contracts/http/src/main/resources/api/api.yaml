@@ -20,7 +20,7 @@ paths:
         "415":
           $ref: '#/components/responses/UnsupportedMediaType'
         422:
-          $ref: '#/components/responses/ApiError'
+          $ref: '#/components/responses/AccessRequired'
         500:
           $ref: '#/components/responses/UnexpectedError'
         502:
@@ -62,7 +62,7 @@ paths:
         "415":
           $ref: '#/components/responses/UnsupportedMediaType'
         422:
-          $ref: '#/components/responses/ApiError'
+          $ref: '#/components/responses/AccessRequired'
         500:
           $ref: '#/components/responses/UnexpectedError'
         502:
@@ -104,7 +104,7 @@ paths:
         "415":
           $ref: '#/components/responses/UnsupportedMediaType'
         422:
-          $ref: '#/components/responses/ApiError'
+          $ref: '#/components/responses/AccessRequired'
         500:
           $ref: '#/components/responses/UnexpectedError'
         502:
@@ -226,14 +226,22 @@ components:
         content-length:
           $ref: '#/components/headers/contentLength'
 
-    # Standard error responses
+    # Standard failure responses, each an application/problem+json body whose reason names why (RFC 9457).
     BadRequest:
-      description: The request could not be understood e.g., headers, query parameters or request body are malformed.
+      description: The request could not be understood, as a part of it is missing or invalid, its body couldn't be read whole or isn't the gzip it's marked as, or its invocation context is invalid.
       content:
-        text/plain:
+        application/problem+json:
           schema:
-            type: string
-          example: "body 'body' must be object"
+            oneOf:
+              - $ref: '/json/schemas/acme/common/web/api/failure/http/InvalidRequest.json'
+              - $ref: '/json/schemas/acme/common/web/api/failure/http/RequestBodyUnreadable.json'
+              - $ref: '/json/schemas/acme/common/web/api/failure/http/RequestBodyNotGzip.json'
+              - $ref: '/json/schemas/acme/common/web/api/failure/acme/InvalidInvocationContext.json'
+          examples:
+            InvalidRequest:
+              $ref: '#/components/examples/InvalidRequest'
+            InvalidInvocationContext:
+              $ref: '#/components/examples/InvalidInvocationContext'
       headers:
         content-type:
           $ref: '#/components/headers/contentType'
@@ -242,10 +250,12 @@ components:
     RequestTimeout:
       description: The request body stopped arriving before it was whole.
       content:
-        text/plain:
+        application/problem+json:
           schema:
-            type: string
-          example: "the request body stopped arriving before it was whole"
+            $ref: '/json/schemas/acme/common/web/api/failure/http/RequestBodyTimedOut.json'
+          examples:
+            RequestBodyTimedOut:
+              $ref: '#/components/examples/RequestBodyTimedOut'
       headers:
         content-type:
           $ref: '#/components/headers/contentType'
@@ -254,10 +264,12 @@ components:
     ContentTooLarge:
       description: The request body is over the service's size limit, as sent or once decompressed.
       content:
-        text/plain:
+        application/problem+json:
           schema:
-            type: string
-          example: "the request body is over the limit of 1048576 bytes"
+            $ref: '/json/schemas/acme/common/web/api/failure/http/RequestBodyTooLarge.json'
+          examples:
+            RequestBodyTooLarge:
+              $ref: '#/components/examples/RequestBodyTooLarge'
       headers:
         content-type:
           $ref: '#/components/headers/contentType'
@@ -265,15 +277,29 @@ components:
           $ref: '#/components/headers/contentLength'
     UnsupportedMediaType:
       description: The content type in the request body is not supported.
-    ApiError:
-      description: The request couldn't be processed because of a mistake on the client side.
       content:
-        application/json:
+        application/problem+json:
           schema:
-            $ref: '/json/schemas/acme/common/web/api/ApiError.json'
+            $ref: '/json/schemas/acme/common/web/api/failure/http/UnsupportedMediaType.json'
+          examples:
+            UnsupportedMediaType:
+              $ref: '#/components/examples/UnsupportedMediaType'
+      headers:
+        content-type:
+          $ref: '#/components/headers/contentType'
+        content-length:
+          $ref: '#/components/headers/contentLength'
+    AccessRequired:
+      description: The operation requires an authenticated access, or an unauthenticated one, and the invocation's access is the other kind.
+      content:
+        application/problem+json:
+          schema:
+            oneOf:
+              - $ref: '/json/schemas/acme/common/web/api/failure/acme/AuthenticatedAccessRequired.json'
+              - $ref: '/json/schemas/acme/common/web/api/failure/acme/UnauthenticatedAccessRequired.json'
           examples:
             AuthenticatedAccessRequired:
-              $ref: '#/components/examples/ApiError'
+              $ref: '#/components/examples/AuthenticatedAccessRequired'
       headers:
         content-type:
           $ref: '#/components/headers/contentType'
@@ -282,12 +308,14 @@ components:
     BadGateway:
       description: A dependent service is not responding.
     UnexpectedError:
-      description: Something went wrong unexpectedly.
+      description: Something went wrong unexpectedly, after the request may have applied.
       content:
-        text/plain:
+        application/problem+json:
           schema:
-            type: string
-          example: "Something went wrong on the server"
+            $ref: '/json/schemas/acme/common/web/api/failure/http/ServerFailed.json'
+          examples:
+            ServerFailed:
+              $ref: '#/components/examples/ServerFailed'
       headers:
         content-type:
           $ref: '#/components/headers/contentType'
@@ -477,13 +505,40 @@ components:
           "is-error": true
         }
 
-    ApiError:
-      summary: An API error occurred.
+    InvalidRequest:
+      summary: A part of the request is invalid.
       value:
-        {
-          "code": "01J15B4WXA9GZG7S7TG96DA6EC",
-          "message": "The invocation requires an authenticated access"
-        }
+        { "type": "/problems/refused", "reason": "http.invalid-request", "status": 400, "effect": "not-applied", "failures": [ { "location": "body", "name": "body", "expected": "object", "problem": "invalid" } ] }
+
+    InvalidInvocationContext:
+      summary: The invocation context is invalid.
+      value:
+        { "type": "/problems/refused", "reason": "acme.invalid-invocation-context", "status": 400, "effect": "not-applied" }
+
+    RequestBodyTimedOut:
+      summary: The request body stopped arriving.
+      value:
+        { "type": "/problems/refused", "reason": "http.request-body-timed-out", "status": 408, "effect": "not-applied" }
+
+    RequestBodyTooLarge:
+      summary: The request body is over the limit.
+      value:
+        { "type": "/problems/refused", "reason": "http.request-body-too-large", "status": 413, "effect": "not-applied", "maximum-size-in-bytes": 1048576 }
+
+    UnsupportedMediaType:
+      summary: The request's content type isn't supported.
+      value:
+        { "type": "/problems/refused", "reason": "http.unsupported-media-type", "status": 415, "effect": "not-applied" }
+
+    AuthenticatedAccessRequired:
+      summary: The operation requires an authenticated access.
+      value:
+        { "type": "/problems/refused", "reason": "acme.authenticated-access-required", "status": 422, "effect": "not-applied" }
+
+    ServerFailed:
+      summary: The server failed, after the request may have applied.
+      value:
+        { "type": "/problems/failed", "reason": "http.server-failed", "status": 500, "effect": "may-have-applied" }
 
     Error:
       summary: Generic error for not being able to process event.
