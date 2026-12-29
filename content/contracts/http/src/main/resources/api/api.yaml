@@ -53,6 +53,8 @@ paths:
           $ref: '#/components/responses/DepositEventResponse'
         "400":
           $ref: '#/components/responses/BadRequest'
+        "413":
+          $ref: '#/components/responses/ContentTooLarge'
         "415":
           $ref: '#/components/responses/UnsupportedMediaType'
         422:
@@ -91,6 +93,8 @@ paths:
           $ref: '#/components/responses/SendPaymentCommandResponse'
         "400":
           $ref: '#/components/responses/BadRequest'
+        "413":
+          $ref: '#/components/responses/ContentTooLarge'
         "415":
           $ref: '#/components/responses/UnsupportedMediaType'
         422:
@@ -224,6 +228,18 @@ components:
           schema:
             type: string
           example: "body 'body' must be object"
+      headers:
+        content-type:
+          $ref: '#/components/headers/contentType'
+        content-length:
+          $ref: '#/components/headers/contentLength'
+    ContentTooLarge:
+      description: The request body is over the service's size limit, as sent or once decompressed.
+      content:
+        text/plain:
+          schema:
+            type: string
+          example: "the request body is over the limit of 1048576 bytes"
       headers:
         content-type:
           $ref: '#/components/headers/contentType'

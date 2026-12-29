@@ -27,6 +27,12 @@ The service reads these settings, each named here by its environment variable.
 - `INSTANCE_NODE_NAME` - the name of this instance, unique among the service's instances and kept across restarts; it is the instance's id in the service's identity.
   - Mandatory.
 
+- `REQUEST_BODY_MAX_SIZE` - the largest request body the application endpoints read, plain or once decompressed.
+  - Optional.
+  - The value is a size with its binary unit (`B`, `KiB`, `MiB`, `GiB`), from `1B` to just under 2 GiB; a bare number is refused.
+  - The default value is `1MiB`.
+  - A larger body is answered `413` before any handler reads it, as is a gzipped body that decompresses to more; it bounds each request, not all of them together.
+
 - `PULSAR_BROKER_URL` - the URL of the Apache Pulsar broker.
   - Mandatory.
   - Example value: `pulsar://localhost:6650`.
