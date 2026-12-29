@@ -13,7 +13,7 @@ dependencies {
     testImplementation(libs.swissknife.openapi.checking.test.utils)
     testImplementation(libs.swissknife.correlation.core.test.utils)
     testImplementation(libs.swissknife.logger.test.utils)
-    testImplementation(projects.sharedCorrelationLoggingTestUtils)
+    testImplementation(libs.pillar.correlation.logging.test.utils)
     testImplementation(libs.swissknife.resource.utils)
     testImplementation(libs.swissknife.openapi.validation.http4k.test.utils)
 }

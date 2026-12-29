@@ -37,7 +37,7 @@ import sollecitom.services.modulith_example.modules.deposit_event_endpoint.appli
 import sollecitom.services.modulith_example.shared.account.domain.model.event.Deposit
 import sollecitom.services.modulith_example.shared.account.domain.model.event.DepositEvent
 import sollecitom.services.modulith_example.shared.account.domain.test.utils.create
-import sollecitom.services.modulith_example.shared.correlation.logging.test.utils.haveContextForkedFrom
+import sollecitom.libs.pillar.correlation.logging.test.utils.haveContextForkedFrom
 
 interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpecification, EventEndpointHttpTestSpecification {
 

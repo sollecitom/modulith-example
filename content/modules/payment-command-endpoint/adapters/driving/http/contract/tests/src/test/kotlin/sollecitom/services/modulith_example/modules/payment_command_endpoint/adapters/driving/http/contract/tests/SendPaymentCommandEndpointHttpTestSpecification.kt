@@ -47,7 +47,7 @@ import sollecitom.services.modulith_example.modules.payment_command_endpoint.dom
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.domain.model.PaymentProcessingResult.Rejected.NonexistentAccount
 import sollecitom.services.modulith_example.shared.account.domain.model.event.SendPaymentCommand
 import sollecitom.services.modulith_example.shared.account.domain.test.utils.create
-import sollecitom.services.modulith_example.shared.correlation.logging.test.utils.haveContextForkedFrom
+import sollecitom.libs.pillar.correlation.logging.test.utils.haveContextForkedFrom
 import kotlin.time.Duration.Companion.seconds
 
 interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpecification, CommandEndpointHttpTestSpecification {
