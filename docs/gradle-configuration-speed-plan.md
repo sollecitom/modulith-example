@@ -74,9 +74,8 @@ without the settling build; its ratios agree within noise.
    2. Every Jib task (`jib`, `jibBuildTar`, `jibDockerBuild` and the Skaffold helpers): Jib's tasks hold `Project`,
       so `JibDockerBuildConvention` declares each one incompatible (decision 11). `verify-service-images.sh` runs
       without the cache.
-   3. License audit and SBOM: our own `scripts/cyclonedx-init.gradle` uses closures over `Project`, so those scripts
-      run without the cache. They run only in the maintenance pass; rewriting them as cacheable tasks is not worth
-      it today.
+   The licence audit and SBOM once ran without the cache too, through a hand-written init script holding closures
+   over `Project`. `scripts/cyclonedx-init.gradle` now applies the CycloneDX Gradle plugin, which supports the cache.
 5. **Image tags resolved lazily in the service repositories.** Each starter read the git hash for its image tag
    while configuring. Every build ran `git`, and the cache recorded its output, plus the contents of every
    directory searched on PATH, as inputs. Every commit, and every shell with a different PATH (each agent session
