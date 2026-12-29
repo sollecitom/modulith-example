@@ -55,6 +55,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
     override val version get() = "1"
     override fun validRequestPayload() = requestPayload()
     override fun apiWithValidResponse() = api()
+    override fun apiFailingWhileHandling() = api(application = SendPayment { error("the application failed") })
     override fun invalidInvocationContext() = InvocationContext.unauthenticated()
     override fun validInvocationContext() = InvocationContext.authenticated()
 

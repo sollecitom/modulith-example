@@ -513,7 +513,7 @@ components:
     InvalidInvocationContext:
       summary: The invocation context is invalid.
       value:
-        { "type": "/problems/refused", "reason": "acme.invalid-invocation-context", "status": 400, "effect": "not-applied" }
+        { "type": "/problems/refused", "reason": "acme.invalid-invocation-context", "status": 400, "effect": "not-applied", "source": "header", "header-name": "x-acme-invocation-context", "maximum-occurrences": 1, "encoding": "base64url", "content-schema": "/json/schemas/acme/common/correlation/context/InvocationContext.json" }
 
     RequestBodyTimedOut:
       summary: The request body stopped arriving.
@@ -523,7 +523,7 @@ components:
     RequestBodyTooLarge:
       summary: The request body is over the limit.
       value:
-        { "type": "/problems/refused", "reason": "http.request-body-too-large", "status": 413, "effect": "not-applied", "maximum-size-in-bytes": 1048576 }
+        { "type": "/problems/refused", "reason": "http.request-body-too-large", "status": 413, "effect": "not-applied", "maximum-size-in-bytes": 1048576, "measured": "as-sent" }
 
     UnsupportedMediaType:
       summary: The request's content type isn't supported.
