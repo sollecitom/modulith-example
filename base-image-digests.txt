@@ -1,0 +1,4 @@
+# Every base image digest seen for each tag, with when Docker Hub first carried it (epoch seconds, then UTC).
+# Written by the workspace update; the newest digest carried for the minimum release age is the one pinned.
+25-jre-ubi10-minimal sha256:0fcee846110f829abcfb63052f05c0ac3a1df6c7076debcb6b989f6521b0886e 1797638240 2026-12-18T23:57:20Z
+25-jre-ubi10-minimal sha256:83294cb6709f96553833aec5bdf60057860d034e47c3ded4edf183bdd142508a 1798499863 2026-12-28T23:17:43Z
