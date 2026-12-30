@@ -1,5 +1,6 @@
 package sollecitom.services.modulith_example.modules.deposit_event_endpoint.adapters.driving.http.contract.tests
 
+import sollecitom.libs.swissknife.core.test.utils.lifecycle.RecordingProcessHalter
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
@@ -112,5 +113,5 @@ interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpec
         override suspend fun publishDepositEvent(arguments: PublishDepositEvent.Arguments): ApplicationResult = application.publishDepositEvent(arguments)
     })
 
-    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(DepositEventEndpoint(application)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry)
+    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(DepositEventEndpoint(application)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry, halter = RecordingProcessHalter())
 }

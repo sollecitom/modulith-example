@@ -10,6 +10,7 @@ import sollecitom.libs.pillar.web.api.utils.api.EndpointHttpDrivingAdapter
 import sollecitom.libs.pillar.web.api.utils.api.create
 import sollecitom.libs.swissknife.configuration.domain.Environment
 import sollecitom.libs.swissknife.core.domain.lifecycle.LifecycleManager
+import sollecitom.libs.swissknife.core.domain.lifecycle.ProcessHalter
 import sollecitom.libs.swissknife.core.domain.lifecycle.shutdown
 import sollecitom.libs.swissknife.core.domain.lifecycle.standard
 import sollecitom.libs.swissknife.core.domain.text.Name
@@ -37,9 +38,10 @@ import sollecitom.services.modulith_example.configuration.ServiceProperties
 import sollecitom.services.modulith_example.modules.deposit_event_endpoint.module.implementation.depositEventEndpoint
 import sollecitom.services.modulith_example.modules.payment_command_endpoint.module.implementation.paymentCommandEndpoint
 
-fun WebService.Companion.modulithExample(environment: Environment, generators: Generators = Generators.from(environment)): WebService = Service(environment, generators)
+/** The service, handing every fatal failure, while serving a request or processing a message, to [halter], the process's one halter: the starter passes the real one, and in-process tests a recorder. */
+fun WebService.Companion.modulithExample(environment: Environment, halter: ProcessHalter, generators: Generators = Generators.from(environment)): WebService = Service(environment, halter, generators)
 
-private class Service(private val environment: Environment, generators: Generators) :
+private class Service(private val environment: Environment, private val halter: ProcessHalter, generators: Generators) :
     WebService,
     ModuleHost,
     Generators by generators,
@@ -58,8 +60,8 @@ private class Service(private val environment: Environment, generators: Generato
         paymentCommandEndpoint(pulsarClient.value, environment),
     )
 
-    private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, checks = drivenAdapters)
-    private val mainHttpDrivingAdapter = EndpointHttpDrivingAdapter.create(endpoints = httpEndpoints, environment = environment, meterRegistry = meterRegistry)
+    private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, halter = halter, checks = drivenAdapters)
+    private val mainHttpDrivingAdapter = EndpointHttpDrivingAdapter.create(endpoints = httpEndpoints, environment = environment, meterRegistry = meterRegistry, halter = halter)
     override val webInterface by lazy { WebInterface.local(port = mainHttpDrivingAdapter.port, healthPort = healthHttpDrivingAdapter.port) }
 
     override suspend fun start() {

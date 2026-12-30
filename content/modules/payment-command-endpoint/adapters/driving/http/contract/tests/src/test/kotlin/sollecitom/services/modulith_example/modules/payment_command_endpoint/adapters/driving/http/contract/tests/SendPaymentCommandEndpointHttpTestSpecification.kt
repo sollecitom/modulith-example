@@ -1,5 +1,6 @@
 package sollecitom.services.modulith_example.modules.payment_command_endpoint.adapters.driving.http.contract.tests
 
+import sollecitom.libs.swissknife.core.test.utils.lifecycle.RecordingProcessHalter
 import assertk.Assert
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -172,7 +173,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
         override suspend fun sendPayment(arguments: SendPayment.Arguments): ApplicationResult = application.sendPayment(arguments)
     })
 
-    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(SendPaymentCommandEndpoint(application, processingTimeout = longEnoughToProcess)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry)
+    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(SendPaymentCommandEndpoint(application, processingTimeout = longEnoughToProcess)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry, halter = RecordingProcessHalter())
 }
 
 // Longer than any of these tests takes to complete a processing result.
