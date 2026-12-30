@@ -1,5 +1,6 @@
 package sollecitom.services.modulith_example.modules.deposit_event_endpoint.adapters.driving.http.contract.tests
 
+import org.junit.jupiter.api.AfterEach
 import sollecitom.libs.swissknife.core.test.utils.lifecycle.RecordingProcessHalter
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -40,7 +41,13 @@ import sollecitom.services.modulith_example.shared.account.domain.model.event.De
 import sollecitom.services.modulith_example.shared.account.domain.test.utils.create
 import sollecitom.libs.pillar.correlation.logging.test.utils.haveContextForkedFrom
 
+// Stands in for the process's halter for every adapter these tests build: a fatal failure while serving one of their requests is recorded, and fails the test.
+private val contractTestHalter = RecordingProcessHalter()
+
 interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpecification, EventEndpointHttpTestSpecification {
+
+    @AfterEach
+    fun `nothing halted while serving the requests of DepositEventEndpointHttpTestSpecification`() = contractTestHalter.assertNoHalts()
 
     override val eventName get() = "deposit"
     override val version get() = "1"
@@ -113,5 +120,5 @@ interface DepositEventEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpec
         override suspend fun publishDepositEvent(arguments: PublishDepositEvent.Arguments): ApplicationResult = application.publishDepositEvent(arguments)
     })
 
-    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(DepositEventEndpoint(application)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry, halter = RecordingProcessHalter())
+    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(DepositEventEndpoint(application)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry, halter = contractTestHalter)
 }

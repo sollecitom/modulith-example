@@ -1,5 +1,6 @@
 package sollecitom.services.modulith_example.modules.payment_command_endpoint.adapters.driving.http.contract.tests
 
+import org.junit.jupiter.api.AfterEach
 import sollecitom.libs.swissknife.core.test.utils.lifecycle.RecordingProcessHalter
 import assertk.Assert
 import assertk.assertThat
@@ -50,7 +51,13 @@ import sollecitom.services.modulith_example.shared.account.domain.test.utils.cre
 import sollecitom.libs.pillar.correlation.logging.test.utils.haveContextForkedFrom
 import kotlin.time.Duration.Companion.seconds
 
+// Stands in for the process's halter for every adapter these tests build: a fatal failure while serving one of their requests is recorded, and fails the test.
+private val contractTestHalter = RecordingProcessHalter()
+
 interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTestSpecification, CommandEndpointHttpTestSpecification {
+
+    @AfterEach
+    fun `nothing halted while serving the requests of SendPaymentCommandEndpointHttpTestSpecification`() = contractTestHalter.assertNoHalts()
 
     override val commandName get() = "send-payment"
     override val version get() = "1"
@@ -173,7 +180,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
         override suspend fun sendPayment(arguments: SendPayment.Arguments): ApplicationResult = application.sendPayment(arguments)
     })
 
-    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(SendPaymentCommandEndpoint(application, processingTimeout = longEnoughToProcess)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry, halter = RecordingProcessHalter())
+    private fun httpDrivingAdapter(meterRegistry: MeterRegistry, application: Application) = EndpointHttpDrivingAdapter.create(endpoints = setOf(SendPaymentCommandEndpoint(application, processingTimeout = longEnoughToProcess)), configuration = HttpDrivingAdapter.Configuration(requestedPort = RequestedPort.randomAvailable, maximumRequestBodySize = maximumRequestBodySize), meterRegistry = meterRegistry, halter = contractTestHalter)
 }
 
 // Longer than any of these tests takes to complete a processing result.
