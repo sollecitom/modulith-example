@@ -46,7 +46,7 @@ paths:
                 value:
                   { "event":
                       { "metadata": { "context": { "invocation": { "trace": { "originating": { "created-at": "2025-02-05T21:05:49.551707Z","id": { "type": "ulid","value": "01JKBYY0DJ25Q3RK68C7CBZMVV" } },"parent": { "created-at": "2025-02-05T21:05:50.551707Z","id": { "type": "ulid","value": "01JKBYY0DJ25Q3RK68C7CBZMVW" } },"invocation": { "created-at": "2025-02-05T21:05:52.551707Z","id": { "type": "ulid","value": "01JKBYY0DJ25Q3RK68C7CBZMVX" } },"external": { "action-id": { "type": "string","value": "01JKBYY0DJ25Q3RK68C7CBZMVT" },"invocation-id": { "type": "string","value": "01JKBYY0DJ25Q3RK68C7CBZMVS" } } },"access": { "actor": { "type": "direct","account": { "id": { "type": "ulid","value": "01JKBYY0D90MYY1DMZGTKDMGKB" },"type": "user","locale": "en-GB","tenant": { "id": { "type": "ulid","value": "01JKBYY0DAH7KQNN2VGC90QJ1W" } },"customer": { "is-test": false,"id": { "type": "ulid","value": "01JKBYY0DAH7KQNN2VGC90QJ1V" } } },"authentication": { "session": { "id": { "type": "ulid","value": "01JKBYY0DC963NBXV7WK4RJYCX" },"type": "simple" },"type": "credentials-based","token": { "valid-to": "2025-02-05T21:30:52.554878Z","id": { "type": "ulid","value": "01JKBYY0DB1JHDZAC4MM6QSHCD" },"valid-from": "2025-02-05T21:00:52.554878Z" } } },"authorization": { "roles": { "values": [ { "name": "user" } ] } },"origin": { "client-info": { "agent": { "name": "Apache-HttpAsyncClient","version": "5.2.1","class-name": "Special" },"layout-engine": { "name": "AppleWebKit","version": "800.6.25","class-name": "WebKit" },"operating-system": { "name": "Android (Upside Down Cake)","version": "14","class-name": "Android" },"device": { "name": "Pixel 8","brand": "Google","class-name": "Mobile" } },"ip-address": "127.0.0.1" },"scope": { "container-stack": [ { "id": { "type": "ulid","value": "01JKBYY0DJ25Q3RK68C7CBZMVQ" } },{ "id": { "type": "ulid","value": "01JKBYY0DJ25Q3RK68C7CBZMVR" } } ] },"is-test": false,"type": "authenticated" },"toggles": { "values": [ ] } } },"id": { "type": "string","value": "01JKBYY0D5Y0KPQ7MCRX0PYK4S" },"timestamp": "2025-02-05T21:05:52.550506Z" },
-                        "data": { "amount": { "currency": "GBP","units": 4863765 },"target-account": { "type": "internal-account-number","value": "116832218127532" } }
+                        "data": { "amount": { "currency": "GBP","units": "4863765" },"target-account": { "type": "internal-account-number","value": "116832218127532" } }
                       }
                   }
         required: true
@@ -87,7 +87,7 @@ paths:
                 summary: A send payment command.
                 value:
                   {
-                    "amount": { "currency": "GBP","units": 2246243 },
+                    "amount": { "currency": "GBP","units": "2246243" },
                     "source-account": { "type": "internal-account-number","value": "332682537823052" },
                     "target-account": { "type": "internal-account-number","value": "042738488475263" }
                   }
