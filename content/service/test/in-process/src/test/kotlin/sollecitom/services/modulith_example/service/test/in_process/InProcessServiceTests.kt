@@ -2,6 +2,7 @@ package sollecitom.services.modulith_example.service.test.in_process
 
 import org.http4k.client.ApacheAsyncClient
 import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import assertk.assertThat
@@ -25,6 +26,7 @@ import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.swissknife.configuration.domain.Environment
 import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
+import sollecitom.libs.swissknife.core.test.utils.lifecycle.RecordingProcessHalter
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.pulsar.test.utils.newPulsarContainer
@@ -58,7 +60,9 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
 //        )
 //    }
     private val environment by lazy { serviceEnvironment(brokerUrl = pulsar.pulsarBrokerUrl) }
-    override val service by lazy { WebService.modulithExample(environment) }
+    // Stands in for the process's halter, so a fatal failure in any test is recorded and fails it, instead of exiting the test JVM.
+    private val halter = RecordingProcessHalter()
+    override val service by lazy { WebService.modulithExample(environment, halter) }
     override val httpClient = ApacheAsyncClient.withResponseTimeout(20.seconds)
 
     @BeforeAll
@@ -67,10 +71,15 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
         service.startBlocking()
     }
 
+    @AfterEach
+    fun nothingHalted() = halter.assertNoHalts()
+
+    // A halt can come while the service stops, after the last test's check, so the halter is checked once more once everything has stopped.
     @AfterAll
     fun afterAll() {
         service.stopBlocking()
         specificationAfterAll()
+        halter.assertNoHalts()
     }
 
     @Test
@@ -87,7 +96,7 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
 
     private suspend fun <RESULT> withStartedService(environment: Environment, action: suspend (WebService) -> RESULT): RESULT {
 
-        val started = WebService.modulithExample(environment)
+        val started = WebService.modulithExample(environment, halter)
         return try {
             started.start()
             action(started)

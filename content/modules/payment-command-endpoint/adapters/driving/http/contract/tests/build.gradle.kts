@@ -12,6 +12,7 @@ dependencies {
     testImplementation(libs.pillar.web.api.test.utils)
     testImplementation(libs.swissknife.openapi.checking.test.utils)
     testImplementation(libs.swissknife.correlation.core.test.utils)
+    testImplementation(libs.swissknife.core.test.utils)
     testImplementation(libs.swissknife.logger.test.utils)
     testImplementation(libs.pillar.correlation.logging.test.utils)
     testImplementation(libs.swissknife.resource.utils)

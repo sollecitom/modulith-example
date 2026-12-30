@@ -6,7 +6,7 @@ The planned refactoring of the service shape, across swissknife, pillar, this te
 
 ## Service shape
 
-The service is assembled in `content/service/starter`. Its callers, the starter and the service tests, only ever see a `WebService`, created with `WebService.modulithExample(environment)`; the class behind it is private.
+The service is assembled in `content/service/starter`. Its callers, the starter and the service tests, only ever see a `WebService`, created with `WebService.modulithExample(environment, halter)`; the class behind it is private. The starter builds the process's one halter, `ProcessHalter.fromEnvironment(environment)`, and the service hands it every fatal failure, from its HTTP servers and its processors; in-process tests pass a `RecordingProcessHalter` and fail any test that halted.
 
 - The class puts its capabilities in scope once, by delegation in its header: the generators, the company conventions, the instance's identity (`ServiceInfo`), the lifecycle manager and the OpenAPI definition. Module factories and the service's log bookends take what they need from that context.
 - It declares its modules as a set. Each module's factory extends `ModuleHost`, so it's offered only where a service declares its modules, and takes the environment, as any module may read its configuration from there.
