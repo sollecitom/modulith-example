@@ -1,7 +1,7 @@
 package sollecitom.services.modulith_example.shared.account.messaging.adapters
 
-import org.apache.pulsar.client.api.ProducerBuilder
-import org.apache.pulsar.client.api.PulsarClient
+import org.apache.pulsar.client.api.v5.ProducerBuilder
+import org.apache.pulsar.client.api.v5.PulsarClient
 import sollecitom.libs.pillar.messaging.pulsar.avro.newMessageProducer
 import sollecitom.libs.swissknife.core.domain.identity.InstanceInfo
 import sollecitom.libs.swissknife.core.utils.Generators

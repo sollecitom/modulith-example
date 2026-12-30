@@ -3,7 +3,7 @@ kotlinx-coroutines = "1.11.0"
 # libraries
 kotlin = "2.5.0"
 http4k = "6.61.0.0"
-sollecitom-gradle-plugins = "1.0.66"
+sollecitom-gradle-plugins = "1.0.67"
 sollecitom-swissknife = "1.0.108"
 sollecitom-pillar = "1.0.72"
 sollecitom-acme-schema-catalogue = "1.0.23"
@@ -38,6 +38,7 @@ swissknife-openapi-validation-http4k-test-utils = { module = "sollecitom.swisskn
 swissknife-resource-utils = { module = "sollecitom.swissknife:resource-utils", version.ref = "sollecitom-swissknife" }
 swissknife-correlation-core-test-utils = { module = "sollecitom.swissknife:correlation-core-test-utils", version.ref = "sollecitom-swissknife" }
 swissknife-test-utils = { module = "sollecitom.swissknife:test-utils", version.ref = "sollecitom-swissknife" }
+swissknife-readiness-domain = { module = "sollecitom.swissknife:readiness-domain", version.ref = "sollecitom-swissknife" }
 swissknife-pulsar-messaging-adapter = { module = "sollecitom.swissknife:pulsar-messaging-adapter", version.ref = "sollecitom-swissknife" }
 swissknife-pulsar-messaging-test-utils = { module = "sollecitom.swissknife:pulsar-messaging-test-utils", version.ref = "sollecitom-swissknife" }
 swissknife-ddd-domain = { module = "sollecitom.swissknife:ddd-domain", version.ref = "sollecitom-swissknife" }

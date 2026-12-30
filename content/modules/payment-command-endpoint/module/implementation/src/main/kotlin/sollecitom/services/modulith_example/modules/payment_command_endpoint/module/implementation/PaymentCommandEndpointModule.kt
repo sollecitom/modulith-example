@@ -1,7 +1,7 @@
 package sollecitom.services.modulith_example.modules.payment_command_endpoint.module.implementation
 
 import kotlinx.coroutines.delay
-import org.apache.pulsar.client.api.PulsarClient
+import org.apache.pulsar.client.api.v5.PulsarClient
 import sollecitom.libs.swissknife.configuration.domain.ConfigurationProblems
 import sollecitom.libs.swissknife.configuration.domain.Environment
 import sollecitom.libs.swissknife.configuration.domain.EnvironmentKey

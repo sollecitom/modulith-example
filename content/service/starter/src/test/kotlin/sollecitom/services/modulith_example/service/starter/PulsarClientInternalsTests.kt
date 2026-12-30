@@ -1,0 +1,5 @@
+package sollecitom.services.modulith_example.service.starter
+
+import sollecitom.libs.swissknife.pulsar.test.utils.PulsarClientInternalsSpecification
+
+class PulsarClientInternalsTests : PulsarClientInternalsSpecification

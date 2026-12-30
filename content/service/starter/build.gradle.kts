@@ -32,6 +32,10 @@ dependencies {
 
     implementation(projects.modulesDepositEventEndpointModuleImplementation)
     implementation(projects.modulesPaymentCommandEndpointModuleImplementation)
+
+    // The no-broker contract test of what the Pulsar adapter reaches inside Pulsar's client, on the service's own classpath.
+    testImplementation(libs.swissknife.pulsar.test.utils)
+    testImplementation(libs.swissknife.test.utils)
 }
 
 val serviceName = "modulith-example-service"
@@ -60,6 +64,8 @@ configure<JibDockerBuildConvention.Extension> {
         "-XX:ErrorFile=$tmpVolume/hs_err_pid%p.log",
         // Heap sizing for containers.
         "-XX:MaxRAMPercentage=$maxRamPercentage",
+        // Pulsar's receive queues hold up to their messages' size in direct memory; capped, so it can't outgrow the container, and Pulsar falls back to heap past it.
+        "-XX:MaxDirectMemorySize=512m",
         // Low-latency GC (generational ZGC on JDK 25+).
         "-XX:+UseZGC",
         // Smaller object headers (JDK 25+), so the same heap holds more.

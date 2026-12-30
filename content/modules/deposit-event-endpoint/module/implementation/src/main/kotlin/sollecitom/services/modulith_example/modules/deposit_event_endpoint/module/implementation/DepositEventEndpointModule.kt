@@ -1,6 +1,6 @@
 package sollecitom.services.modulith_example.modules.deposit_event_endpoint.module.implementation
 
-import org.apache.pulsar.client.api.PulsarClient
+import org.apache.pulsar.client.api.v5.PulsarClient
 import sollecitom.libs.swissknife.configuration.domain.Environment
 import sollecitom.libs.swissknife.core.domain.locale.WithDefaultLocale
 import sollecitom.libs.swissknife.core.domain.text.Name

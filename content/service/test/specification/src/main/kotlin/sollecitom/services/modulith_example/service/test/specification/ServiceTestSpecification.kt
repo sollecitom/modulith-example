@@ -20,7 +20,7 @@ interface ServiceTestSpecification : Generators, MonitoringEndpointsTestSpecific
 
     //    val openTelemetryCollector: LgtmStackContainer
     override val timeout: Duration get() = 30.seconds
-    override val accountEventsTopic get() = Topic.parse("persistent://acme/banking/account-events")
+    override val accountEventsTopic get() = Topic.parse("topic://acme/banking/account-events")
 
     fun specificationBeforeAll() {
 //        openTelemetryCollector.start()
@@ -36,6 +36,9 @@ interface ServiceTestSpecification : Generators, MonitoringEndpointsTestSpecific
     private fun PulsarContainer.initializeTopicsAndSchemata() = admin().initializeTopicsAndSchemata()
 
     private fun PulsarAdmin.initializeTopicsAndSchemata() = use {
-        it.ensureTopicExistsWithSchema(topic = accountEventsTopic, schema = ModulithExampleEventAvroSerdes.accountEvent.schema, partitionsCount = 10)
+        it.ensureTopicExistsWithSchema(topic = accountEventsTopic, schema = ModulithExampleEventAvroSerdes.accountEvent.schema, segmentsCount = INITIAL_SEGMENTS)
     }
 }
+
+// As many segments as the v4 topics had partitions, so an instance holds as many as it did.
+private const val INITIAL_SEGMENTS = 10

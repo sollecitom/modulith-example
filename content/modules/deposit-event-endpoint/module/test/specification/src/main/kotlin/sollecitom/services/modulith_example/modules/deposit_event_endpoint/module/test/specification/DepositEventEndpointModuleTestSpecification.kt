@@ -5,7 +5,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import assertk.assertions.startsWith
 import kotlinx.coroutines.flow.first
-import org.apache.pulsar.client.api.SubscriptionInitialPosition.Earliest
+import org.apache.pulsar.client.api.v5.config.SubscriptionInitialPosition.EARLIEST
 import org.http4k.core.Method.POST
 import org.http4k.core.Request
 import org.http4k.core.Status
@@ -48,7 +48,7 @@ interface DepositEventEndpointModuleTestSpecification : WithHttpDrivingAdapterTe
     @Test
     fun `receiving and publishing a deposit event`() = testWithInvocationContext(timeout = timeout) {
 
-        val consumer = pulsar.client().newMessageConsumer(serde = ModulithExampleEventAvroSerdes.accountEvent, topic = accountEventsTopic) { subscriptionInitialPosition(Earliest) }
+        val consumer = pulsar.client().newMessageConsumer(serde = ModulithExampleEventAvroSerdes.accountEvent, topic = accountEventsTopic) { subscriptionInitialPosition(EARLIEST) }.apply { start() }
         val event = Deposit.create().asEvent(Event.Metadata.create(context = Event.Context.create()))
         val payload = PublishDepositEvent.Arguments.jsonSerde.serialize(PublishDepositEvent.Arguments(event))
         val request = Request(POST, service.httpURLWithPath("events/deposit/v1")).body(payload).withInvocationContext()
@@ -56,6 +56,7 @@ interface DepositEventEndpointModuleTestSpecification : WithHttpDrivingAdapterTe
         val response = httpClient(request)
         assertThat(response.status).isEqualTo(Status.OK)
         val receivedMessage = consumer.messages.first { it.hasType(Deposit.type) && it.wasCausedBy(event) }.apply { acknowledge() }
+        consumer.stop()
 
         assertThat(receivedMessage.topic).isEqualTo(accountEventsTopic)
         assertThat(receivedMessage.producerName.value).startsWith("modulith-example-service.deposit-event-endpoint.producer.")

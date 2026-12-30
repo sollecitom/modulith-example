@@ -53,12 +53,14 @@ private class Service(private val environment: Environment, private val halter: 
     //    private val openTelemetry = OpenTelemetryModule.withOpenTelemetryEndpointUrl(endpointUrl = openTelemetryEndpointUrl(environment)) // TODO finish this when you have time
     private val meterRegistry = prometheusMeterRegistry()
     private val pulsarClient = ServiceProperties.pulsar.newClient(environment).withReadinessCheck()
-    private val drivenAdapters = setOf(pulsarClient)
 
-    override val modules = setOf( // TODO add account event processor when ready
+    // TODO add account event processor when ready, with its consumer options: ServiceProperties.pulsar.eventConsumerOptions(environment)
+    override val modules = setOf(
         depositEventEndpoint(pulsarClient.value, environment),
         paymentCommandEndpoint(pulsarClient.value, environment),
     )
+    // Readiness derives from the driven adapters and each module's own checks, such as a consumer's.
+    private val drivenAdapters = setOf(pulsarClient) + modules.flatMap { it.readinessChecks }
 
     private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, halter = halter, checks = drivenAdapters)
     private val mainHttpDrivingAdapter = EndpointHttpDrivingAdapter.create(endpoints = httpEndpoints, environment = environment, meterRegistry = meterRegistry, halter = halter)

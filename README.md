@@ -37,10 +37,18 @@ The service reads these settings, each named here by its environment variable.
   - Mandatory.
   - Example value: `pulsar://localhost:6650`.
 
-- `PULSAR_CONNECTION_TIMEOUT`, `PULSAR_OPERATION_TIMEOUT` and `PULSAR_LOOKUP_TIMEOUT` - how long the Pulsar client waits for a connection, an operation and a topic lookup.
+- `PULSAR_CONNECTION_TIMEOUT` and `PULSAR_OPERATION_TIMEOUT` - how long the Pulsar client waits for a connection, and for an operation such as creating a producer, sending a message or looking up a topic.
   - Optional.
   - The values are durations with their unit, from `1ms` to `Int.MAX_VALUE` milliseconds, `30s` each by default.
-  - Any other Pulsar client setting goes under `pulsar.configuration.<name>`, by the name Pulsar's `ClientBuilder.loadConf` accepts; an unknown name is refused at start-up.
+  - An unknown key under `pulsar.` is reported at start-up, the earlier `PULSAR_LOOKUP_TIMEOUT` and `pulsar.configuration.<name>` included: Pulsar's v5 client has nothing to give them to.
+
+- `PULSAR_CONSUMER_HAND_OVER_LIMIT` - how long a consumer's subscribe may be refused as busy, because another instance still holds the segment, before it warns in its log and health detail.
+  - Optional.
+  - The value is a duration with its unit, from `1ms` to `Int.MAX_VALUE` milliseconds, `2m` by default; follow the broker's consumer session grace period.
+
+- `PULSAR_MESSAGE_SIZE_LIMIT` - the largest value the service's producers send and its consumers accept, before compression.
+  - Optional.
+  - The value is a size with its binary unit, from `1B` to `1GiB`, `5MiB` by default, the broker's default limit. Raise it together with every broker's `maxMessageSize`, brokers first.
 
 - `STARTUP_READINESS_TIMEOUT` - how long the service waits at start-up for its driven adapters, the clients of the systems it depends on, to report ready, before it refuses to start.
   - Optional.
