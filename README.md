@@ -50,7 +50,7 @@ The service reads these settings, each named here by its environment variable.
   - Optional.
   - The value is a size with its binary unit, from `1B` to `1GiB`, `5MiB` by default, the broker's default limit. Raise it together with every broker's `maxMessageSize`, brokers first.
 
-- `STARTUP_READINESS_TIMEOUT` - how long the service waits at start-up for its driven adapters, the clients of the systems it depends on, to report ready, and then, once its modules have started, for their own checks, such as each message consumer's first subscribe, before it refuses to start. Each wait has the whole timeout, so start-up can take up to twice it before the service refuses.
+- `STARTUP_READINESS_TIMEOUT` - how long the service waits at start-up for its driven adapters, the clients of the systems it depends on, to report ready, and then, once its modules have started, for their own checks, such as each message consumer's first subscribe, before it refuses to start. Each wait has the whole timeout, so start-up can take up to twice it before the service refuses, and a refused start halts the process, so no module it started runs on. Keep it above `PULSAR_OPERATION_TIMEOUT`, so a slow topic lookup can finish.
   - Optional.
   - The value is a duration with its unit, from `1ms` to `Int.MAX_VALUE` milliseconds.
   - The default value is `30s`.

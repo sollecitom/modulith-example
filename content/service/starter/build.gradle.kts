@@ -26,6 +26,7 @@ dependencies {
     implementation(libs.pillar.openapi.conventions)
     implementation(libs.swissknife.pulsar.utils)
     implementation(libs.swissknife.kotlin.extensions)
+    implementation(libs.swissknife.kotlin.failure.policy)
     implementation(libs.pillar.web.api.utils)
     implementation(libs.swissknife.opentelemetry.core)
     implementation(libs.swissknife.opentelemetry.exporter.oltp)
