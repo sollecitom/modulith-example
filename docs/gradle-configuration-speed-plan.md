@@ -141,9 +141,10 @@ without the settling build; its ratios agree within noise.
     repository's later builds IPv4-only. It had no stated reason since lattice's first commit, `72e2df5`, and no
     lattice code opens sockets; lattice's build and publication tasks pass without it. The explicit `problems=fail`
     matches the other repositories instead of relying on Gradle's default.
-14. **Stay on Gradle 9 (9.9.4) until Jib stops calling `Task.getProject()` at execution time.** Gradle's upgrade
-    guide says calling `Task.project` from a task action "will be made an error in Gradle 10", and both service
-    repositories build their images with Jib. Evidence, checked 30 December 2026:
+14. **Stay on Gradle 9 (9.9.4) until Jib stops calling `Task.getProject()` at execution time.** Gradle 9.9.4 reports
+    each such call as deprecated, with "This will fail with an error in Gradle 10" (its problems report, linking the
+    upgrade guide's `task_project` section, which still names Gradle 8.0 from when the deadline was first set), and
+    both service repositories build their images with Jib. Evidence, checked 30 December 2026:
     1. **Jib 3.5.6**, the latest release (11 December 2026), still calls it: the task actions `buildDocker`,
        `buildImage` and `buildTar` call `getProject()` (read from the 3.5.6 jar). element-service-example's problems
        report of 28 December records it for `:migrator-postgres-starter:jibDockerBuild`. Upstream tracks it in
