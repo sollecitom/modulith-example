@@ -141,6 +141,29 @@ without the settling build; its ratios agree within noise.
     repository's later builds IPv4-only. It had no stated reason since lattice's first commit, `72e2df5`, and no
     lattice code opens sockets; lattice's build and publication tasks pass without it. The explicit `problems=fail`
     matches the other repositories instead of relying on Gradle's default.
+14. **Stay on Gradle 9 (9.9.4) until Jib stops calling `Task.getProject()` at execution time.** Gradle 9.9.4 reports
+    each such call as deprecated, with "This will fail with an error in Gradle 10" (its problems report, linking the
+    upgrade guide's `task_project` section, which still names Gradle 8.0 from when the deadline was first set), and
+    both service repositories build their images with Jib. Evidence, checked 30 December 2026:
+    1. **Jib 3.5.6**, the latest release (11 December 2026), still calls it: the task actions `buildDocker`,
+       `buildImage` and `buildTar` call `getProject()` (read from the 3.5.6 jar). element-service-example's problems
+       report of 28 December records it for `:migrator-postgres-starter:jibDockerBuild`. Upstream tracks it in
+       GoogleContainerTools/jib issue 4468 (the Gradle 9 warning, open since December 2025, priority p3, no
+       maintainer reply) and issue 3132 (configuration-cache support, open since March 2021). Pull request 4535 fixes
+       both and is open, waiting for a maintainer's review (last updated 12 December 2026). Jib's tasks are already
+       declared incompatible with the configuration cache (decision 11); that keeps the cache sound, but Gradle 10
+       will refuse the call whatever the cache does.
+    2. **version-catalog-update no longer blocks.** 1.1.2 called `Task.getProject()` from `VersionCatalogUpdateTask`
+       and used `Configuration.setVisible`, which goes in Gradle 11; gradle-plugins' problems report of 28 December
+       (written before the upgrade) records `:versionCatalogUpdate`. 1.1.3 (23 December 2026) fixes it
+       (littlerobots/version-catalog-update-plugin issue 192, pull request 201): its task classes call `getProject()`
+       nowhere and `setVisible` is gone, read from the 1.1.3 jar, where `getProject()` appears only in the plugin's
+       `apply`, at configuration time. gradle-plugins 1.0.66, which every repository uses, ships 1.1.3. No build has
+       written a problems report with 1.1.3 yet, so the next one should confirm it.
+
+    Revisit when a Jib release contains the fix (pull request 4535 or another), or when Gradle 10's release nears
+    without one. In that case, the fallback is a task of our own on `jib-core`, holding only configuration-cache-safe
+    inputs, as the library adoption review's alternatives suggest (about 150 lines in the Jib convention).
 
 ### Open items
 
