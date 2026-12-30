@@ -74,10 +74,12 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
     @AfterEach
     fun nothingHalted() = halter.assertNoHalts()
 
+    // A halt can come while the service stops, after the last test's check, so the halter is checked once more once everything has stopped.
     @AfterAll
     fun afterAll() {
         service.stopBlocking()
         specificationAfterAll()
+        halter.assertNoHalts()
     }
 
     @Test
