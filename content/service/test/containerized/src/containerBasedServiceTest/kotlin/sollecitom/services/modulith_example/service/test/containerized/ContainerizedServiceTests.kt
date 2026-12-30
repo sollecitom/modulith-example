@@ -45,6 +45,8 @@ class ContainerizedServiceTests : ServiceTestSpecification, Generators by Genera
 
     @AfterAll
     fun afterAll() {
+        // The service's logs from the whole run, so a failing case shows what the service said; the containers' logs go with them.
+        println(service.logs.pretty())
         service.stopBlocking()
         specificationAfterAll()
         network.close()
