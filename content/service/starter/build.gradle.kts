@@ -64,7 +64,8 @@ configure<JibDockerBuildConvention.Extension> {
         "-XX:ErrorFile=$tmpVolume/hs_err_pid%p.log",
         // Heap sizing for containers.
         "-XX:MaxRAMPercentage=$maxRamPercentage",
-        // Pulsar's receive queues hold up to their messages' size in direct memory; capped, so it can't outgrow the container, and Pulsar falls back to heap past it.
+        // Pulsar's receive queues hold up to their messages' size in direct memory; capped, so it can't outgrow the container. Past the cap Pulsar falls back to heap, but
+        // Jetty, which serves the health probes, doesn't: a backlog of large messages can fail the probes and restart the service, with the backlog still there.
         "-XX:MaxDirectMemorySize=512m",
         // Low-latency GC (generational ZGC on JDK 25+).
         "-XX:+UseZGC",

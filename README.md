@@ -42,15 +42,15 @@ The service reads these settings, each named here by its environment variable.
   - The values are durations with their unit, from `1ms` to `Int.MAX_VALUE` milliseconds, `30s` each by default.
   - An unknown key under `pulsar.` is reported at start-up, the earlier `PULSAR_LOOKUP_TIMEOUT` and `pulsar.configuration.<name>` included: Pulsar's v5 client has nothing to give them to.
 
-- `PULSAR_CONSUMER_HAND_OVER_LIMIT` - how long a consumer's subscribe may be refused as busy, because another instance still holds the segment, before it warns in its log and health detail.
+- `PULSAR_CONSUMER_HAND_OVER_LIMIT` - how long a consumer's subscribe may be refused as busy, because another instance still holds the segment, before it warns in its log.
   - Optional.
   - The value is a duration with its unit, from `1ms` to `Int.MAX_VALUE` milliseconds, `2m` by default; follow the broker's consumer session grace period.
 
-- `PULSAR_MESSAGE_SIZE_LIMIT` - the largest value the service's producers send and its consumers accept, before compression.
+- `PULSAR_MESSAGE_SIZE_LIMIT` - the largest value the service's producers send, before compression. Its consumers accept up to the larger of it and the broker's `maxMessageSize`, from any producer, so lowering it doesn't lower their memory unless every producer on the service's topics keeps to it.
   - Optional.
   - The value is a size with its binary unit, from `1B` to `1GiB`, `5MiB` by default, the broker's default limit. Raise it together with every broker's `maxMessageSize`, brokers first.
 
-- `STARTUP_READINESS_TIMEOUT` - how long the service waits at start-up for its driven adapters, the clients of the systems it depends on, to report ready, and then, once its modules have started, for their own checks, such as each message consumer's first subscribe, before it refuses to start.
+- `STARTUP_READINESS_TIMEOUT` - how long the service waits at start-up for its driven adapters, the clients of the systems it depends on, to report ready, and then, once its modules have started, for their own checks, such as each message consumer's first subscribe, before it refuses to start. Each wait has the whole timeout, so start-up can take up to twice it before the service refuses.
   - Optional.
   - The value is a duration with its unit, from `1ms` to `Int.MAX_VALUE` milliseconds.
   - The default value is `30s`.
