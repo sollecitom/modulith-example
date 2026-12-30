@@ -22,6 +22,7 @@ import sollecitom.libs.swissknife.openapi.provider.provider.OpenApiProvider
 import sollecitom.libs.swissknife.pulsar.utils.newClient
 import sollecitom.libs.swissknife.pulsar.utils.shutdown
 import sollecitom.libs.swissknife.pulsar.utils.withReadinessCheck
+import sollecitom.libs.swissknife.readiness.domain.ReadinessAware
 import sollecitom.libs.swissknife.readiness.domain.ifFailed
 import sollecitom.libs.swissknife.service.domain.ModuleHost
 import sollecitom.libs.swissknife.service.domain.ServiceInfo
@@ -59,17 +60,19 @@ private class Service(private val environment: Environment, private val halter: 
         depositEventEndpoint(pulsarClient.value, environment),
         paymentCommandEndpoint(pulsarClient.value, environment),
     )
-    // Readiness derives from the driven adapters and each module's own checks, such as a consumer's.
-    private val drivenAdapters = setOf(pulsarClient) + modules.flatMap { it.readinessChecks }
+    private val drivenAdapters = setOf(pulsarClient)
+    private val moduleReadinessChecks = modules.flatMap { it.readinessChecks }.toSet()
 
-    private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, halter = halter, checks = drivenAdapters)
+    private val healthHttpDrivingAdapter = HealthHttpDrivingAdapter.create(environment = environment, meterRegistry = meterRegistry, halter = halter, checks = drivenAdapters + moduleReadinessChecks)
     private val mainHttpDrivingAdapter = EndpointHttpDrivingAdapter.create(endpoints = httpEndpoints, environment = environment, meterRegistry = meterRegistry, halter = halter)
     override val webInterface by lazy { WebInterface.local(port = mainHttpDrivingAdapter.port, healthPort = healthHttpDrivingAdapter.port) }
 
     override suspend fun start() {
 
-        ensureDrivenAdaptersAreReady()
+        ensureReady(drivenAdapters)
         modules.start()
+        // Once started, each module's checks, such as a consumer's, which waits for its first subscribe: a missing topic stops the start-up, as v4's consumer start did.
+        ensureReady(moduleReadinessChecks)
         mainHttpDrivingAdapter.start()
         healthHttpDrivingAdapter.start()
         logServiceStarted()
@@ -87,7 +90,8 @@ private class Service(private val environment: Environment, private val halter: 
         logServiceStopped()
     }
 
-    private suspend fun ensureDrivenAdaptersAreReady() = drivenAdapters.checkStartupReadiness(environment).ifFailed { error(it.reason) }
+    // Bounded by the start-up readiness timeout, as long as v4's consumers waited for their subscribe with the default operation timeout.
+    private suspend fun ensureReady(checks: Set<ReadinessAware>) = checks.checkStartupReadiness(environment).ifFailed { error(it.reason) }
 
     private companion object : Loggable() {
 
