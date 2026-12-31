@@ -10,7 +10,6 @@ import org.testcontainers.pulsar.PulsarContainer
 import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.pillar.web.api.test.utils.local.pod.testContainers
-import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.Generators
@@ -34,10 +33,10 @@ class ContainerizedServiceTests : ServiceTestSpecification, Generators by Genera
 
 
     @BeforeAll
-    fun beforeAll() {
+    suspend fun beforeAll() {
         specificationBeforeAll()
         try {
-            service.startBlocking()
+            service.start()
         } finally {
             println(service.logs.pretty())
         }

@@ -11,6 +11,7 @@ import org.http4k.core.Method.POST
 import org.http4k.core.Request
 import org.http4k.core.Status
 import sollecitom.libs.pillar.web.api.utils.api.withInvocationContext
+import kotlinx.coroutines.withTimeout
 import sollecitom.libs.swissknife.correlation.core.test.utils.testWithInvocationContext
 import sollecitom.libs.swissknife.http4k.utils.body
 import sollecitom.libs.swissknife.http4k.utils.invoke
@@ -24,7 +25,6 @@ import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.swissknife.configuration.domain.Environment
-import sollecitom.libs.swissknife.core.domain.lifecycle.startBlocking
 import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.lifecycle.RecordingProcessHalter
 import sollecitom.libs.swissknife.core.test.utils.testProvider
@@ -66,9 +66,9 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
     override val httpClient = ApacheAsyncClient.withResponseTimeout(20.seconds)
 
     @BeforeAll
-    fun beforeAll() {
+    suspend fun beforeAll() {
         specificationBeforeAll()
-        service.startBlocking()
+        service.start()
     }
 
     @AfterEach
@@ -83,15 +83,17 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
     }
 
     @Test
-    fun `sending a payment whose processing takes longer than the configured processing timeout`() = testWithInvocationContext(timeout = timeout) {
+    suspend fun `sending a payment whose processing takes longer than the configured processing timeout`(): Unit = withTimeout(timeout) {
 
-        // Another instance of the service, in a group of its own, so it never shares the shared instance's producer names or messages.
-        val environment = serviceEnvironment(brokerUrl = pulsar.pulsarBrokerUrl, groupName = "modulith-example-service-with-a-short-processing-timeout", "modules.payment_command_endpoint.processing.timeout" to SHORTER_THAN_PROCESSING.toString())
-        val payload = SendPayment.Arguments.jsonSerde.serialize(SendPayment.Arguments(SendPaymentCommand.create()))
+        testWithInvocationContext {
+            // Another instance of the service, in a group of its own, so it never shares the shared instance's producer names or messages.
+            val environment = serviceEnvironment(brokerUrl = pulsar.pulsarBrokerUrl, groupName = "modulith-example-service-with-a-short-processing-timeout", "modules.payment_command_endpoint.processing.timeout" to SHORTER_THAN_PROCESSING.toString())
+            val payload = SendPayment.Arguments.jsonSerde.serialize(SendPayment.Arguments(SendPaymentCommand.create()))
 
-        val response = withStartedService(environment) { impatient -> httpClient(Request(POST, impatient.httpURLWithPath("commands/send-payment/v1")).body(payload).withInvocationContext()) }
+            val response = withStartedService(environment) { impatient -> httpClient(Request(POST, impatient.httpURLWithPath("commands/send-payment/v1")).body(payload).withInvocationContext()) }
 
-        assertThat(response.status).isEqualTo(Status.INTERNAL_SERVER_ERROR)
+            assertThat(response.status).isEqualTo(Status.INTERNAL_SERVER_ERROR)
+        }
     }
 
     private suspend fun <RESULT> withStartedService(environment: Environment, action: suspend (WebService) -> RESULT): RESULT {

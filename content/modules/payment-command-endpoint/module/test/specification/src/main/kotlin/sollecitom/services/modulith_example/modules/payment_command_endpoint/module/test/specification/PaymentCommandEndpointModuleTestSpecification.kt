@@ -5,6 +5,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import assertk.assertions.startsWith
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import org.apache.pulsar.client.api.v5.config.SubscriptionInitialPosition.EARLIEST
 import org.http4k.core.Method.POST
 import org.http4k.core.Request
@@ -43,24 +44,26 @@ interface PaymentCommandEndpointModuleTestSpecification : WithHttpDrivingAdapter
     val pulsar: PulsarContainer
 
     @Test
-    fun `receiving and publishing a send payment command`() = testWithInvocationContext(timeout = timeout) {
+    suspend fun `receiving and publishing a send payment command`(): Unit = withTimeout(timeout) {
 
-        val consumer = pulsar.client().newMessageConsumer(serde = ModulithExampleEventAvroSerdes.accountEvent, topic = accountEventsTopic) { subscriptionInitialPosition(EARLIEST) }.apply { start() }
-        val command = SendPaymentCommand.create()
-        val payload = SendPayment.Arguments.jsonSerde.serialize(SendPayment.Arguments(command))
-        val request = Request(POST, service.httpURLWithPath("commands/send-payment/v1")).body(payload).withInvocationContext()
+        testWithInvocationContext {
+            val consumer = pulsar.client().newMessageConsumer(serde = ModulithExampleEventAvroSerdes.accountEvent, topic = accountEventsTopic) { subscriptionInitialPosition(EARLIEST) }.apply { start() }
+            val command = SendPaymentCommand.create()
+            val payload = SendPayment.Arguments.jsonSerde.serialize(SendPayment.Arguments(command))
+            val request = Request(POST, service.httpURLWithPath("commands/send-payment/v1")).body(payload).withInvocationContext()
 
-        val response = httpClient(request)
-        assertThat(response.status).isEqualTo(Status.OK)
-        val receivedMessage = consumer.messages.first { it.hasType(SendPaymentCommand.type) && it.wasCausedByTheInvocationContextInScope() }.apply { acknowledge() }
-        consumer.stop()
+            val response = httpClient(request)
+            assertThat(response.status).isEqualTo(Status.OK)
+            val receivedMessage = consumer.messages.first { it.hasType(SendPaymentCommand.type) && it.wasCausedByTheInvocationContextInScope() }.apply { acknowledge() }
+            consumer.stop()
 
-        assertThat(receivedMessage.topic).isEqualTo(accountEventsTopic)
-        assertThat(receivedMessage.producerName.value).startsWith("modulith-example-service.payment-command-endpoint.producer.")
-        assertThat(receivedMessage.isOriginating).isTrue()
-        assertThat(receivedMessage.value.data).isEqualTo(command)
-        assertThat(receivedMessage.value).isOriginating()
-        assertThat(receivedMessage.value).hasTheForkedInvocationContextInScope()
-        assertThat(receivedMessage.eventType()).isEqualTo(SendPaymentCommand.type)
+            assertThat(receivedMessage.topic).isEqualTo(accountEventsTopic)
+            assertThat(receivedMessage.producerName.value).startsWith("modulith-example-service.payment-command-endpoint.producer.")
+            assertThat(receivedMessage.isOriginating).isTrue()
+            assertThat(receivedMessage.value.data).isEqualTo(command)
+            assertThat(receivedMessage.value).isOriginating()
+            assertThat(receivedMessage.value).hasTheForkedInvocationContextInScope()
+            assertThat(receivedMessage.eventType()).isEqualTo(SendPaymentCommand.type)
+        }
     }
 }
