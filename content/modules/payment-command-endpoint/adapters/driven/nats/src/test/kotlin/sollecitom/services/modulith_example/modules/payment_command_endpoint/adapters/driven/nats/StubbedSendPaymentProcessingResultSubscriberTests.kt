@@ -4,7 +4,6 @@ import sollecitom.libs.swissknife.kotlin.failure.policy.suspendCatchingFailures
 import assertk.assertThat
 import assertk.assertions.hasMessage
 import assertk.assertions.isTrue
-import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
@@ -19,7 +18,7 @@ import sollecitom.services.modulith_example.shared.account.domain.test.utils.cre
 class StubbedSendPaymentProcessingResultSubscriberTests : Generators by Generators.testProvider {
 
     @Test
-    fun `a failure while awaiting the result fails the processing result`() = runTest {
+    suspend fun `a failure while awaiting the result fails the processing result`() {
 
         val subscriber = StubbedSendPaymentProcessingResultSubscriber { error("Result could not be awaited") }
         val command = SendPaymentCommand.create().asEvent()

@@ -10,7 +10,6 @@ import org.testcontainers.pulsar.PulsarContainer
 import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.pillar.web.api.test.utils.local.pod.testContainers
-import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.Generators
 import sollecitom.libs.swissknife.pulsar.test.utils.newPulsarContainer
@@ -43,10 +42,10 @@ class ContainerizedServiceTests : ServiceTestSpecification, Generators by Genera
     }
 
     @AfterAll
-    fun afterAll() {
+    suspend fun afterAll() {
         // The service's logs from the whole run, so a failing case shows what the service said; the containers' logs go with them.
         println(service.logs.pretty())
-        service.stopBlocking()
+        service.stop()
         specificationAfterAll()
         network.close()
     }

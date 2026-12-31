@@ -7,11 +7,11 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import kotlinx.coroutines.withTimeout
 import org.http4k.core.Method.POST
 import org.http4k.core.Request
 import org.http4k.core.Status
 import sollecitom.libs.pillar.web.api.utils.api.withInvocationContext
-import kotlinx.coroutines.withTimeout
 import sollecitom.libs.swissknife.correlation.core.test.utils.testWithInvocationContext
 import sollecitom.libs.swissknife.http4k.utils.body
 import sollecitom.libs.swissknife.http4k.utils.invoke
@@ -25,7 +25,6 @@ import org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS
 import sollecitom.libs.pillar.acme.conventions.Conventions
 import sollecitom.libs.pillar.acme.conventions.ExampleConventions
 import sollecitom.libs.swissknife.configuration.domain.Environment
-import sollecitom.libs.swissknife.core.domain.lifecycle.stopBlocking
 import sollecitom.libs.swissknife.core.test.utils.lifecycle.RecordingProcessHalter
 import sollecitom.libs.swissknife.core.test.utils.testProvider
 import sollecitom.libs.swissknife.core.utils.Generators
@@ -76,8 +75,8 @@ class InProcessServiceTests : ServiceTestSpecification, Generators by Generators
 
     // A halt can come while the service stops, after the last test's check, so the halter is checked once more once everything has stopped.
     @AfterAll
-    fun afterAll() {
-        service.stopBlocking()
+    suspend fun afterAll() {
+        service.stop()
         specificationAfterAll()
         halter.assertNoHalts()
     }
