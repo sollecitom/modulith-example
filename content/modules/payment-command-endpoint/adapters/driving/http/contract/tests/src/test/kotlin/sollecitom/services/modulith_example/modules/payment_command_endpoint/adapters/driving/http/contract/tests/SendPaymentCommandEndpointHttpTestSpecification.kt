@@ -12,6 +12,7 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart.UNDISPATCHED
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.http4k.core.Method
 import org.http4k.core.Request
 import org.http4k.core.Status
@@ -95,7 +96,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
     }
 
     @Test
-    suspend fun `handling delayed processing results`() {
+    suspend fun `handling delayed processing results`(): Unit = coroutineScope {
 
         val meterRegistry = SimpleMeterRegistry()
         val command = SendPaymentCommand.create()
