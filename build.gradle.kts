@@ -14,4 +14,5 @@ val gitCommit = providers.exec {
 }
 extra["gitCommitHash"] = gitCommit.result.zip(gitCommit.standardOutput.asText) { result, output -> output.trim().takeIf { result.exitValue == 0 } }
 extra["dockerRemoteRepository"] = findProperty("dockerRemoteRepository") ?: "ghcr.io/sollecitom"
-extra["dockerBaseImageParam"] = findProperty("dockerBaseImageParam") ?: "eclipse-temurin:25-jre-noble"
+// The Java image every service image builds on, pinned by the workspace update on the JDK version in gradle/gradle-daemon-jvm.properties.
+extra["dockerBaseImageParam"] = findProperty("dockerBaseImageParam") ?: error("dockerBaseImageParam is missing from gradle.properties: the services' Java image is pinned there, on the JDK version")
