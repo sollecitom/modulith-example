@@ -30,7 +30,6 @@ import sollecitom.libs.swissknife.correlation.core.test.utils.context.authentica
 import sollecitom.libs.swissknife.correlation.core.test.utils.context.unauthenticated
 import sollecitom.libs.swissknife.http4k.utils.body
 import sollecitom.libs.swissknife.logger.test.utils.withCapturedLogs
-import sollecitom.libs.swissknife.test.utils.execution.utils.test
 import sollecitom.libs.swissknife.web.api.test.utils.CommandEndpointHttpTestSpecification
 import sollecitom.libs.swissknife.web.api.utils.api.HttpApiDefinition
 import sollecitom.libs.swissknife.web.api.utils.api.HttpDrivingAdapter
@@ -96,7 +95,7 @@ interface SendPaymentCommandEndpointHttpTestSpecification : ErrorsEndpointHttpTe
     }
 
     @Test
-    fun `handling delayed processing results`() = test {
+    suspend fun `handling delayed processing results`() {
 
         val meterRegistry = SimpleMeterRegistry()
         val command = SendPaymentCommand.create()
