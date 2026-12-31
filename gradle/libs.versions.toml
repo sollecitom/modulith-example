@@ -4,8 +4,8 @@ kotlinx-coroutines = "1.11.0"
 kotlin = "2.5.0"
 http4k = "6.61.0.0"
 sollecitom-gradle-plugins = "1.0.72"
-sollecitom-swissknife = "1.0.114"
-sollecitom-pillar = "1.0.77"
+sollecitom-swissknife = "1.0.115"
+sollecitom-pillar = "1.0.78"
 sollecitom-acme-schema-catalogue = "1.0.23"
 
 [libraries]
